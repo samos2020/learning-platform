@@ -60,7 +60,7 @@
                             <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">Adaptive AI</span>
                         </h1>
                         <p class="text-lg text-slate-300 leading-relaxed max-w-xl mx-auto md:mx-0">
-                            แพลตฟอร์มวิเคราะห์ความรู้พื้นฐานและจัดเส้นทางการเรียนรู้สำหรับนักศึกษาปริญญาตรี เพื่อพัฒนาทักษะการประยุกต์ใช้ปัญญาประดิษฐ์
+                            แพลตฟอร์มวิเคราะห์ความรู้พื้นฐานและจัดเส้นทางการเรียนรู้สำหรับนิสิตระดับปริญญาตรี เพื่อพัฒนาทักษะการประยุกต์ใช้ปัญญาประดิษฐ์
                         </p>
                         <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start pt-4">
                             <button onclick="switchView('auth')" class="px-8 py-4 bg-indigo-500 hover:bg-indigo-400 text-white font-bold rounded-2xl shadow-[0_0_40px_rgba(99,102,241,0.4)] hover:-translate-y-1 transition duration-300">
@@ -107,7 +107,7 @@
                     <div id="form-register" class="hidden space-y-5">
                         <div class="text-center mb-6">
                             <h2 class="text-2xl font-bold text-slate-900">สร้างบัญชีผู้เรียน</h2>
-                            <p class="text-slate-500 text-sm mt-1">สำหรับนักศึกษาปริญญาตรี</p>
+                            <p class="text-slate-500 text-sm mt-1">สำหรับนิสิตระดับปริญญาตรี</p>
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1">ตั้งชื่อผู้ใช้งาน (Username)</label>
@@ -213,7 +213,9 @@
                     </div>
                     <button onclick="switchView('dashboard')" class="px-5 py-2.5 bg-slate-100 font-medium rounded-xl">กลับ</button>
                 </div>
-                <div class="prose max-w-none text-slate-700"><p id="lesson-content">เนื้อหา...</p></div>
+                <div class="prose max-w-none text-slate-700" id="lesson-content">
+                    <!-- เนื้อหาจะถูกเติมจาก Javascript -->
+                </div>
                 <div class="pt-8 flex justify-end border-t border-slate-100 mt-8">
                     <button id="btn-complete-lesson" class="px-8 py-3.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 shadow-md">✓ เรียนจบ</button>
                 </div>
@@ -251,11 +253,37 @@
         let dbUsers = []; 
 
         const courseData = [
-            { id: 1, title: "แนวคิดพื้นฐานและปัญญาประดิษฐ์ (AI Literacy)", content: "เนื้อหาบทที่ 1..." },
-            { id: 2, title: "ศิลปะการสั่งงาน AI (Prompt Engineering)", content: "เนื้อหาบทที่ 2..." },
-            { id: 3, title: "การประยุกต์ใช้ Generative AI ผลิตสื่อมัลติมีเดีย", content: "เนื้อหาบทที่ 3..." },
-            { id: 4, title: "การออกแบบกิจกรรมการเรียนรู้แบบปรับเหมาะ", content: "เนื้อหาบทที่ 4..." },
-            { id: 5, title: "การสร้างสรรค์โครงงานนวัตกรรมดิจิทัล", content: "เนื้อหาบทที่ 5..." }
+            { 
+                id: 1, 
+                title: "แนวคิดพื้นฐานและปัญญาประดิษฐ์ (AI Literacy)", 
+                content: `
+                    <div class="space-y-6">
+                        <p class="text-slate-700 leading-relaxed text-lg">
+                            ยินดีต้อนรับเข้าสู่บทเรียนแรก สำหรับนิสิตระดับปริญญาตรีทุกท่านครับ ในบทนี้เราจะมาทำความเข้าใจแนวคิดพื้นฐานเกี่ยวกับปัญญาประดิษฐ์ (AI) ผ่านวิดีโอด้านล่างนี้ครับ
+                        </p>
+                        
+                        <!-- โค้ด YouTube ฝังลงเว็บ (ปรับให้ยืดหดตามหน้าจออัตโนมัติ) -->
+                        <div class="relative w-full overflow-hidden rounded-2xl shadow-md bg-slate-100" style="padding-top: 56.25%;">
+                            <iframe class="absolute top-0 left-0 w-full h-full" 
+                                src="https://www.youtube.com/embed/Z55vxrVi-9c?si=vxIsE-jY-qp04axK" 
+                                title="YouTube video player" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                referrerpolicy="strict-origin-when-cross-origin" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+
+                        <p class="text-slate-700 leading-relaxed">
+                            หลังจากรับชมวิดีโอจบแล้ว อย่าลืมทำความเข้าใจและลองนึกถึงการประยุกต์ใช้ AI ในการออกแบบสื่อดิจิทัล หรือการทำงานในอนาคตดูนะครับ
+                        </p>
+                    </div>
+                `
+            },
+            { id: 2, title: "ศิลปะการสั่งงาน AI (Prompt Engineering)", content: "<p>เนื้อหาบทที่ 2...</p>" },
+            { id: 3, title: "การประยุกต์ใช้ Generative AI ผลิตสื่อมัลติมีเดีย", content: "<p>เนื้อหาบทที่ 3...</p>" },
+            { id: 4, title: "การออกแบบกิจกรรมการเรียนรู้แบบปรับเหมาะ", content: "<p>เนื้อหาบทที่ 4...</p>" },
+            { id: 5, title: "การสร้างสรรค์โครงงานนวัตกรรมดิจิทัล", content: "<p>เนื้อหาบทที่ 5...</p>" }
         ];
 
         const questions = [
