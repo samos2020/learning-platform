@@ -53,7 +53,7 @@
                     <div class="md:w-1/2 space-y-8 text-center md:text-left">
                         <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-sm font-semibold backdrop-blur-sm">
                             <span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-500"></span></span>
-                            ระบบลงทะเบียน & ล็อกอินออนไลน์
+                            ระบบลงทะเบียน & ล็อกอินออนไลน์ (จดจำข้อมูล 100%)
                         </div>
                         <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-[1.15] tracking-tight">
                             ยกระดับสมรรถนะครู <br> ด้วยการเรียนรู้แบบ <br>
@@ -75,7 +75,6 @@
         <!-- 2. หน้า AUTH (ลงทะเบียน / เข้าสู่ระบบ) -->
         <div id="view-auth" class="hidden max-w-md mx-auto mt-12 px-4">
             <div class="bg-white rounded-[2rem] border border-slate-100 shadow-2xl shadow-indigo-100/50 overflow-hidden">
-                <!-- แถบเมนูเปลี่ยนหน้า -->
                 <div class="flex border-b border-slate-200">
                     <button onclick="toggleAuthMode('login')" id="tab-login" class="w-1/2 py-4 text-center tab-active transition">เข้าสู่ระบบ</button>
                     <button onclick="toggleAuthMode('register')" id="tab-register" class="w-1/2 py-4 text-center tab-inactive transition">สมัครสมาชิก</button>
@@ -144,7 +143,7 @@
                 </div>
             </div>
 
-            <!-- ตารางข้อมูลนักศึกษา (เพิ่มคอลัมน์ชื่อ) -->
+            <!-- ตารางข้อมูลนักศึกษา -->
             <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="font-bold text-lg text-slate-800">รายชื่อผู้เรียนและความคืบหน้า</h3>
@@ -168,16 +167,20 @@
             </div>
         </div>
 
-        <!-- 4. หน้า DASHBOARD & ระบบบทเรียน (โครงสร้างเดิม) -->
+        <!-- 4. หน้า DASHBOARD & ระบบบทเรียน -->
         <div class="max-w-5xl mx-auto p-4 md:p-8">
             <div id="view-dashboard" class="hidden space-y-6">
                 <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-[2rem] p-8 md:p-10 text-white shadow-xl shadow-indigo-200 flex flex-col md:flex-row justify-between items-center">
                     <div>
                         <h2 class="text-3xl font-bold mb-2">ยินดีต้อนรับ, <span id="display-student-name" class="text-indigo-200">นักศึกษา</span></h2>
-                        <p class="text-indigo-100 text-sm md:text-base mb-6 max-w-xl">รหัส: <span id="display-student-id"></span> | กรุณาทำแบบประเมินวินิจฉัยเพื่อจัดเส้นทางการเรียนรู้</p>
-                        <button onclick="switchView('test')" class="bg-white text-indigo-600 font-bold px-8 py-3.5 rounded-xl shadow-lg hover:bg-indigo-50 transition transform hover:-translate-y-1">
-                            ✍️ เริ่มทำแบบประเมิน
-                        </button>
+                        <p class="text-indigo-100 text-sm md:text-base mb-6 max-w-xl">รหัส: <span id="display-student-id"></span> | จัดการเส้นทางการเรียนรู้ของคุณได้ที่นี่</p>
+                        
+                        <!-- เปลี่ยนปุ่มตามสถานะการสอบ -->
+                        <div id="dashboard-action-btn">
+                            <button onclick="switchView('test')" class="bg-white text-indigo-600 font-bold px-8 py-3.5 rounded-xl shadow-lg hover:bg-indigo-50 transition transform hover:-translate-y-1">
+                                ✍️ เริ่มทำแบบประเมินวินิจฉัย
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -231,10 +234,10 @@
             <!-- ผลลัพธ์ -->
             <div id="view-result" class="hidden bg-white rounded-[2rem] p-8 md:p-12 border border-slate-100 shadow-sm text-center max-w-2xl mx-auto space-y-8">
                 <div class="inline-flex items-center justify-center w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full text-4xl mb-2">🏆</div>
-                <h2 class="text-3xl font-extrabold text-slate-900">ประมวลผลเสร็จสิ้น</h2>
+                <h2 class="text-3xl font-extrabold text-slate-900">ผลการวิเคราะห์เส้นทางการเรียนรู้</h2>
                 <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 text-left space-y-4">
-                    <p class="font-bold">คะแนน: <span id="res-score" class="text-indigo-700"></span></p>
-                    <p class="font-bold">ระดับ: <span id="res-level"></span></p>
+                    <p class="font-bold">คะแนนแบบประเมิน: <span id="res-score" class="text-indigo-700"></span></p>
+                    <p class="font-bold">ระดับสมรรถนะ: <span id="res-level"></span></p>
                     <p class="font-bold">เส้นทางแนะนำ: <span id="res-path" class="text-indigo-700"></span></p>
                 </div>
                 <div id="path-action-btn"></div>
@@ -244,7 +247,7 @@
 
     <script>
         const GOOGLE_API_URL = "https://script.google.com/macros/s/AKfycbxhqjN5zQbJjswoLNjGVp84NzBmTlZnc8IbVUIdIM5t1DBFOCjWqL_PBP0hfrJVTCZnvg/exec";
-        let dbUsers = []; // เก็บรายชื่อชั่วคราวเพื่อตรวจ Login
+        let dbUsers = []; 
 
         const courseData = [
             { id: 1, title: "แนวคิดพื้นฐานและปัญญาประดิษฐ์ (AI Literacy)", content: "เนื้อหาบทที่ 1..." },
@@ -267,26 +270,72 @@
 
         async function initApp() {
             renderCourseList();
-            fetchUsersDB(); // โหลดฐานข้อมูลรอไว้
             
+            // เช็คข้อมูลล็อกอินค้าง
             const savedId = localStorage.getItem("adaptive_id");
-            const savedName = localStorage.getItem("adaptive_name");
             if(savedId) {
-                currentUserId = savedId; currentUserName = savedName;
-                document.getElementById('display-student-id').innerText = currentUserId;
-                document.getElementById('display-student-name').innerText = currentUserName;
-                switchView('dashboard');
+                document.getElementById('view-landing').innerHTML = `<div class="p-20 text-center text-xl font-bold text-indigo-600">กำลังเชื่อมต่อข้อมูลของคุณ...</div>`;
+                await fetchUsersDB(); // ดึงฐานข้อมูลใหม่สุดมาตรวจสอบ
+                const user = dbUsers.find(u => u.id === savedId);
+                
+                if(user) {
+                    currentUserId = user.id; 
+                    currentUserName = user.name;
+                    restoreUserData(user); // ฟื้นฟูความจำคะแนนและบทเรียน
+                    
+                    document.getElementById('display-student-id').innerText = currentUserId;
+                    document.getElementById('display-student-name').innerText = currentUserName;
+                    switchView('dashboard');
+                } else {
+                    handleLogout(); // ถ้ารหัสหายไปจาก Database ให้เด้งออก
+                }
             } else {
                 switchView('landing');
             }
         }
 
-        // ดึงข้อมูลผู้ใช้ทั้งหมดมาเช็ค Login
         async function fetchUsersDB() {
             try {
                 const res = await fetch(GOOGLE_API_URL);
                 dbUsers = await res.json();
-            } catch(e) { console.log(e); }
+            } catch(e) { console.log("Error loading DB", e); }
+        }
+
+        // ฟังก์ชันฟื้นฟูความจำของนักศึกษาคนนั้น
+        function restoreUserData(user) {
+            window.userScore = parseInt(user.score) || 0;
+            window.userLevel = user.level || "-";
+            window.userPath = user.path || "-";
+            
+            // ดึงข้อมูลบทที่เรียนจบมาแยกกลับใส่ Set
+            completedLessons.clear();
+            if(user.completed && user.completed !== "") {
+                user.completed.split(',').forEach(id => {
+                    if(id) completedLessons.add(parseInt(id));
+                });
+            }
+
+            // ถ้านักศึกษาเคยทำข้อสอบแล้ว ให้เปลี่ยนปุ่มหน้าแรกเป็น "ดูผลการวิเคราะห์"
+            const btnArea = document.getElementById('dashboard-action-btn');
+            if (window.userLevel !== "-") {
+                btnArea.innerHTML = `
+                    <button onclick="showResultOnly()" class="bg-indigo-100 text-indigo-700 font-bold px-8 py-3.5 rounded-xl shadow-sm hover:bg-indigo-200 transition">
+                        📈 ดูผลการวิเคราะห์เส้นทางของคุณ
+                    </button>`;
+            } else {
+                btnArea.innerHTML = `
+                    <button onclick="switchView('test')" class="bg-white text-indigo-600 font-bold px-8 py-3.5 rounded-xl shadow-lg hover:bg-indigo-50 transition transform hover:-translate-y-1">
+                        ✍️ เริ่มทำแบบประเมินวินิจฉัย
+                    </button>`;
+            }
+        }
+
+        function showResultOnly() {
+            document.getElementById('res-score').innerText = `${window.userScore}/3`;
+            document.getElementById('res-level').innerText = window.userLevel;
+            document.getElementById('res-path').innerText = window.userPath;
+            document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('dashboard')" class="w-full px-8 py-4 bg-slate-200 text-slate-700 font-bold rounded-xl shadow-sm hover:bg-slate-300">กลับหน้าหลัก</button>`;
+            switchView('result');
         }
 
         function toggleAuthMode(mode) {
@@ -311,7 +360,7 @@
 
             if(!id || !name || !pass) { alert("กรุณากรอกข้อมูลให้ครบถ้วน"); return; }
             
-            // ตรวจสอบว่ารหัสซ้ำไหมจากข้อมูลที่โหลดมา
+            await fetchUsersDB(); 
             if(dbUsers.find(u => u.id === id)) {
                 alert("รหัสนักศึกษานี้มีในระบบแล้ว กรุณาเข้าสู่ระบบ"); return;
             }
@@ -324,7 +373,7 @@
             });
 
             alert("สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ");
-            await fetchUsersDB(); // อัปเดตฐานข้อมูล
+            await fetchUsersDB(); 
             toggleAuthMode('login');
             document.getElementById('login-id').value = id;
             btn.innerText = "ยืนยันการสมัครสมาชิก"; btn.disabled = false;
@@ -333,25 +382,28 @@
         async function handleLogin() {
             const id = document.getElementById('login-id').value;
             const pass = document.getElementById('login-pass').value;
+            const btn = document.getElementById('btn-login-submit');
             
             if(!id || !pass) { alert("กรุณากรอกรหัสและรหัสผ่าน"); return; }
             
-            if(dbUsers.length === 0) await fetchUsersDB();
+            btn.innerText = "กำลังตรวจสอบ..."; btn.disabled = true;
+            await fetchUsersDB();
 
             const user = dbUsers.find(u => u.id === id && u.password === pass);
             if(user) {
                 currentUserId = user.id; currentUserName = user.name;
                 localStorage.setItem("adaptive_id", currentUserId);
-                localStorage.setItem("adaptive_name", currentUserName);
                 
+                restoreUserData(user); // ดึงข้อมูลเก่ากลับมาทั้งหมด
+
                 document.getElementById('display-student-id').innerText = currentUserId;
                 document.getElementById('display-student-name').innerText = currentUserName;
                 
-                completedLessons.clear(); // Reset 
                 switchView('dashboard');
             } else {
                 alert("รหัสนักศึกษา หรือ รหัสผ่านไม่ถูกต้อง");
             }
+            btn.innerText = "เข้าสู่ระบบ"; btn.disabled = false;
         }
 
         function handleLogout() {
@@ -392,7 +444,7 @@
                             <span id="badge-list-${c.id}" class="text-xs font-bold text-slate-600 bg-slate-200 px-2.5 py-1 rounded-lg">บทที่ ${c.id}</span>
                             <h4 class="font-bold text-slate-800 mt-1 group-hover:text-indigo-600">${c.title}</h4>
                         </div>
-                        <button onclick="switchView('lesson-${c.id}')" class="px-5 py-2.5 bg-white border border-slate-200 font-bold rounded-xl shadow-sm">เข้าเรียน</button>
+                        <button onclick="switchView('lesson-${c.id}')" class="px-5 py-2.5 bg-white border border-slate-200 font-bold rounded-xl shadow-sm hover:bg-slate-100">เข้าเรียน</button>
                     </div>`;
             });
         }
@@ -406,9 +458,9 @@
             const btnComplete = document.getElementById('btn-complete-lesson');
             btnComplete.onclick = () => markLessonComplete(id);
             if(completedLessons.has(id)) {
-                btnComplete.innerHTML = "✓ บันทึกจบแล้ว"; btnComplete.className = "px-8 py-3 bg-slate-200 text-slate-500 font-bold rounded-xl cursor-not-allowed"; btnComplete.disabled = true;
+                btnComplete.innerHTML = "✓ บันทึกจบแล้ว"; btnComplete.className = "px-8 py-3.5 bg-slate-200 text-slate-500 font-bold rounded-xl cursor-not-allowed"; btnComplete.disabled = true;
             } else {
-                btnComplete.innerHTML = "✓ เรียนจบ"; btnComplete.className = "px-8 py-3 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700"; btnComplete.disabled = false;
+                btnComplete.innerHTML = "✓ เรียนจบ"; btnComplete.className = "px-8 py-3.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 shadow-md"; btnComplete.disabled = false;
             }
             document.getElementById('view-lesson-template').classList.remove('hidden');
         }
@@ -438,7 +490,9 @@
         function saveUserDataToAPI() {
             if(!currentUserId) return;
             const progress = Math.round((completedLessons.size / courseData.length) * 100);
-            const data = { action: 'update', id: currentUserId, score: window.userScore, level: window.userLevel, path: window.userPath, progress: progress };
+            const completedStr = Array.from(completedLessons).join(','); // แปลง Set เป็นข้อความ 1,2,3
+            
+            const data = { action: 'update', id: currentUserId, score: window.userScore, level: window.userLevel, path: window.userPath, progress: progress, completed: completedStr };
             fetch(GOOGLE_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) });
         }
 
@@ -450,7 +504,7 @@
             const box = document.getElementById('options-box'); box.innerHTML = '';
             item.options.forEach((opt, idx) => {
                 const isSel = userAnswers[curQ] === idx;
-                box.innerHTML += `<button onclick="userAnswers[${curQ}]=${idx}; renderQuestion();" class="w-full text-left p-5 rounded-2xl border-2 ${isSel ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold' : 'border-slate-100 bg-slate-50'}">${opt}</button>`;
+                box.innerHTML += `<button onclick="userAnswers[${curQ}]=${idx}; renderQuestion();" class="w-full text-left p-5 rounded-2xl border-2 ${isSel ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold' : 'border-slate-100 bg-slate-50 hover:border-slate-300'}">${opt}</button>`;
             });
             const btnNext = document.getElementById('btn-next');
             if(curQ === questions.length - 1) { btnNext.innerText = "ส่งคำตอบ"; btnNext.onclick = calculateResult; } 
@@ -468,11 +522,21 @@
             let target = score === 3 ? "lesson-4" : (score === 2 ? "lesson-2" : "lesson-1");
             
             window.userScore = score; window.userLevel = level; window.userPath = pathDesc;
+            
+            // เปลี่ยนปุ่มหน้าแรกให้แสดงว่าสอบผ่านแล้ว
+            const btnArea = document.getElementById('dashboard-action-btn');
+            btnArea.innerHTML = `
+                <button onclick="showResultOnly()" class="bg-indigo-100 text-indigo-700 font-bold px-8 py-3.5 rounded-xl shadow-sm hover:bg-indigo-200 transition">
+                    📈 ดูผลการวิเคราะห์เส้นทางของคุณ
+                </button>`;
+
             document.getElementById('res-score').innerText = `${score}/3`;
             document.getElementById('res-level').innerText = level;
             document.getElementById('res-path').innerText = pathDesc;
-            document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('${target}')" class="w-full px-8 py-4 bg-indigo-600 text-white font-bold rounded-xl shadow-lg">🚀 เริ่มเรียน</button>`;
-            saveUserDataToAPI(); switchView('result');
+            document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('${target}')" class="w-full px-8 py-4 bg-indigo-600 text-white font-bold rounded-xl shadow-lg hover:bg-indigo-700 transition">🚀 เริ่มเรียนตามเส้นทางที่แนะนำ</button>`;
+            
+            saveUserDataToAPI(); 
+            switchView('result');
         }
 
         // ================= ADMIN =================
@@ -483,17 +547,17 @@
                 await fetchUsersDB();
                 const total = dbUsers.length;
                 tbody.innerHTML = '';
-                if(total === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6">ยังไม่มีผู้เรียน</td></tr>'; return; }
+                if(total === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-slate-500">ยังไม่มีผู้เรียน</td></tr>'; return; }
                 
                 dbUsers.forEach(u => {
                     let badgeColor = u.score == 3 ? 'bg-emerald-100 text-emerald-700' : (u.score == 2 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
                     tbody.innerHTML += `
-                        <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <tr class="hover:bg-slate-50 border-b border-slate-100 transition">
                             <td class="p-3 font-medium">${u.id}</td>
                             <td class="p-3 font-medium text-indigo-600">${u.name}</td>
-                            <td class="p-3"><span class="px-2 py-1 rounded-lg text-xs font-bold ${badgeColor}">${u.score}/3 (${u.level})</span></td>
-                            <td class="p-3 text-xs">${u.path}</td>
-                            <td class="p-3"><div class="flex items-center gap-2"><div class="w-16 bg-slate-200 h-2 rounded-full"><div class="bg-indigo-500 h-full" style="width:${u.progress}%"></div></div><span class="text-xs font-bold">${u.progress}%</span></div></td>
+                            <td class="p-3"><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColor}">${u.score}/3 (${u.level})</span></td>
+                            <td class="p-3 text-xs text-slate-600">${u.path}</td>
+                            <td class="p-3"><div class="flex items-center gap-2"><div class="w-16 bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-indigo-500 h-full" style="width:${u.progress}%"></div></div><span class="text-xs font-bold text-slate-600">${u.progress}%</span></div></td>
                         </tr>`;
                 });
             } catch(e) { tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-red-500">❌ เกิดข้อผิดพลาด</td></tr>'; }
