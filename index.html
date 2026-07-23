@@ -34,8 +34,16 @@
                     🛡️ โหมดผู้ดูแลระบบ (Admin)
                 </button>
                 <div class="w-px h-6 bg-slate-300 mx-2"></div>
-                <button onclick="switchView('dashboard')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">หน้าบทเรียน</button>
-                <button onclick="handleLogout()" class="px-5 py-2.5 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-xl transition shadow-md">ออกจากระบบ</button>
+                
+                <button onclick="switchView('dashboard')" class="px-4 py-2 text-sm font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition flex items-center gap-1">
+                    📊 แดชบอร์ด
+                </button>
+                <button onclick="switchView('dashboard')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+                    หน้าบทเรียน
+                </button>
+                <button onclick="handleLogout()" class="px-5 py-2.5 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-xl transition shadow-md">
+                    ออกจากระบบ
+                </button>
             </div>
         </div>
     </nav>
@@ -84,6 +92,7 @@
                 </div>
 
                 <div class="p-8 md:p-10">
+                    <!-- โซนเข้าสู่ระบบ -->
                     <div id="form-login" class="space-y-5">
                         <div class="text-center mb-6">
                             <h2 class="text-2xl font-bold text-slate-900">ยินดีต้อนรับกลับมา</h2>
@@ -102,6 +111,7 @@
                         </button>
                     </div>
 
+                    <!-- โซนสมัครสมาชิก -->
                     <div id="form-register" class="hidden space-y-5">
                         <div class="text-center mb-6">
                             <h2 class="text-2xl font-bold text-slate-900">สร้างบัญชีผู้เรียน</h2>
@@ -129,6 +139,7 @@
 
         <!-- 3. หน้า ADMIN DASHBOARD -->
         <div id="view-admin-dashboard" class="hidden max-w-7xl mx-auto p-4 md:p-8 space-y-8 mt-4">
+            <!-- ส่วนหัว -->
             <div class="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-slate-200 pb-6">
                 <div>
                     <h2 class="text-3xl font-extrabold text-slate-900">ระบบหลังบ้าน (Admin Dashboard)</h2>
@@ -144,6 +155,52 @@
                 </div>
             </div>
 
+            <!-- การ์ดตัวเลขสรุป -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm border-l-4 border-l-blue-500">
+                    <p class="text-slate-500 text-sm font-medium">จำนวนผู้เรียนทั้งหมด</p>
+                    <h3 class="text-4xl font-black text-slate-800 mt-2" id="admin-total-users">0</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm border-l-4 border-l-amber-500">
+                    <p class="text-slate-500 text-sm font-medium">คะแนนประเมินเฉลี่ย (เต็ม 3)</p>
+                    <h3 class="text-4xl font-black text-slate-800 mt-2" id="admin-avg-score">0</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm border-l-4 border-l-emerald-500">
+                    <p class="text-slate-500 text-sm font-medium">อัตราการเรียนจบเฉลี่ย</p>
+                    <h3 class="text-4xl font-black text-slate-800 mt-2" id="admin-completion">0%</h3>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm border-l-4 border-l-indigo-500">
+                    <p class="text-slate-500 text-sm font-medium">ผู้เรียนในกลุ่มระดับสูง</p>
+                    <h3 class="text-4xl font-black text-slate-800 mt-2" id="admin-advanced">0</h3>
+                </div>
+            </div>
+
+            <!-- กราฟ Admin ทั้ง 3 ตัว -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- กราฟสมรรถนะ -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <h3 class="font-bold text-lg text-slate-800 mb-4">ระดับสมรรถนะผู้เรียน</h3>
+                    <div class="relative h-64 w-full">
+                        <canvas id="adminCompetencyChart"></canvas>
+                    </div>
+                </div>
+                <!-- กราฟวงกลม สัดส่วนการเรียนจบรวม -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <h3 class="font-bold text-lg text-slate-800 mb-4">สัดส่วนความคืบหน้าภาพรวม</h3>
+                    <div class="relative h-64 w-full">
+                        <canvas id="adminProgressDonutChart"></canvas>
+                    </div>
+                </div>
+                <!-- กราฟแท่ง คะแนนแบบทดสอบรายบท -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <h3 class="font-bold text-lg text-slate-800 mb-4">คะแนนแบบทดสอบรายบท (ตัวอย่าง)</h3>
+                    <div class="relative h-64 w-full">
+                        <canvas id="adminChapterBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ตารางข้อมูล -->
             <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="font-bold text-lg text-slate-800">รายชื่อผู้เรียนและความคืบหน้า</h3>
@@ -167,7 +224,7 @@
             </div>
         </div>
 
-        <!-- 4. หน้า DASHBOARD & ระบบบทเรียน -->
+        <!-- 4. หน้า DASHBOARD & ระบบบทเรียน (ของผู้เรียน) -->
         <div class="max-w-5xl mx-auto p-4 md:p-8">
             <div id="view-dashboard" class="hidden space-y-6">
                 <!-- ส่วนหัว Dashboard -->
@@ -203,7 +260,7 @@
                     </div>
                 </div>
 
-                <!-- ส่วนเพิ่มเติม: กราฟของนิสิต -->
+                <!-- ส่วนกราฟของผู้เรียน -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                     <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col">
                         <h3 class="font-bold text-lg text-slate-900 border-b pb-2 mb-4">สัดส่วนการเรียนรู้</h3>
@@ -312,8 +369,14 @@
         let curQ = 0; let userAnswers = {};
         window.userScore = 0; window.userLevel = "-"; window.userPath = "-";
         
+        // ตัวแปรกราฟฝั่งนิสิต
         let studentDonutChart = null;
         let studentBarChart = null;
+
+        // ตัวแปรกราฟฝั่ง Admin
+        let adminCompetencyChart = null;
+        let adminProgressDonutChart = null;
+        let adminChapterBarChart = null;
 
         async function initApp() {
             renderCourseList();
@@ -523,12 +586,11 @@
             switchView('dashboard');
         }
 
-        // อัปเดต UI และกราฟของผู้เรียน
         function updateProgressUI() {
             const percent = Math.round((completedLessons.size / courseData.length) * 100);
             document.getElementById('overall-progress-bar').style.width = percent + '%';
             document.getElementById('overall-progress-text').innerText = percent + '%';
-            document.getElementById('overall-progress-count').innerText = `${completedLessons.size}/${courseData.length}`;
+            document.getElementById('overall-progress-count').innerText = `${completedLessons.size}/5`;
 
             courseData.forEach(c => {
                 const badge = document.getElementById(`badge-list-${c.id}`);
@@ -541,12 +603,10 @@
             renderStudentCharts();
         }
 
-        // วาดกราฟในแดชบอร์ดนักศึกษา
         function renderStudentCharts() {
             const completed = completedLessons.size;
             const remaining = courseData.length - completed;
 
-            // 1. กราฟวงกลมแสดงสัดส่วนเรียนจบ
             const ctxDonut = document.getElementById('studentDonutChart').getContext('2d');
             if(studentDonutChart) studentDonutChart.destroy();
             studentDonutChart = new Chart(ctxDonut, {
@@ -556,23 +616,14 @@
                     datasets: [{
                         data: [completed, remaining],
                         backgroundColor: ['#10b981', '#e2e8f0'],
-                        borderWidth: 0,
-                        hoverOffset: 4
+                        borderWidth: 0, hoverOffset: 4
                     }]
                 },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } },
-                    cutout: '70%'
-                }
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } }, cutout: '70%' }
             });
 
-            // 2. กราฟแท่งจำลองคะแนนท้ายบท
             let mockScores = [];
-            courseData.forEach(c => {
-                // สมมติคะแนนเต็ม 10 ถ้าเรียนจบแล้วจะได้คะแนนสุ่ม 7-10 
-                mockScores.push(completedLessons.has(c.id) ? Math.floor(Math.random() * 4) + 7 : 0); 
-            });
+            courseData.forEach(c => { mockScores.push(completedLessons.has(c.id) ? Math.floor(Math.random() * 4) + 7 : 0); });
 
             const ctxBar = document.getElementById('studentBarChart').getContext('2d');
             if(studentBarChart) studentBarChart.destroy();
@@ -580,18 +631,9 @@
                 type: 'bar',
                 data: {
                     labels: ['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5'],
-                    datasets: [{
-                        label: 'คะแนนแบบทดสอบ',
-                        data: mockScores,
-                        backgroundColor: '#6366f1',
-                        borderRadius: 6
-                    }]
+                    datasets: [{ label: 'คะแนนแบบทดสอบ', data: mockScores, backgroundColor: '#6366f1', borderRadius: 6 }]
                 },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } } },
-                    plugins: { legend: { display: false } }
-                }
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } } }, plugins: { legend: { display: false } } }
             });
         }
 
@@ -656,21 +698,96 @@
             try {
                 await fetchUsersDB();
                 const total = dbUsers.length;
-                tbody.innerHTML = '';
-                if(total === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-slate-500">ยังไม่มีผู้เรียน</td></tr>'; return; }
                 
+                // คำนวณสถิติ
+                let totalCompletedLessons = 0;
+                let sumScore = 0;
+                let completedUsers = 0;
+                let advancedUsers = 0;
+                let basicCount = 0, intermediateCount = 0, advancedCount = 0;
+
                 dbUsers.forEach(u => {
-                    let badgeColor = u.score == 3 ? 'bg-emerald-100 text-emerald-700' : (u.score == 2 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
-                    tbody.innerHTML += `
-                        <tr class="hover:bg-slate-50 border-b border-slate-100 transition">
-                            <td class="p-3 font-medium">${u.id}</td>
-                            <td class="p-3 font-medium text-indigo-600">${u.name}</td>
-                            <td class="p-3"><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColor}">${u.score}/3 (${u.level})</span></td>
-                            <td class="p-3 text-xs text-slate-600">${u.path}</td>
-                            <td class="p-3"><div class="flex items-center gap-2"><div class="w-16 bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-indigo-500 h-full" style="width:${u.progress}%"></div></div><span class="text-xs font-bold text-slate-600">${u.progress}%</span></div></td>
-                        </tr>`;
+                    const uScore = parseInt(u.score) || 0;
+                    sumScore += uScore;
+                    if (u.progress == 100) completedUsers++;
+                    if (u.score == 3) { advancedUsers++; advancedCount++; }
+                    else if (u.score == 2) intermediateCount++;
+                    else basicCount++;
+
+                    if(u.completed && u.completed !== "") {
+                        totalCompletedLessons += u.completed.split(',').filter(x=>x).length;
+                    }
                 });
-            } catch(e) { tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-red-500">❌ เกิดข้อผิดพลาด</td></tr>'; }
+
+                const avg = total > 0 ? (sumScore / total).toFixed(1) : 0;
+                const compPercent = total > 0 ? Math.round((completedUsers / total) * 100) : 0;
+
+                // อัปเดตตัวเลขสรุป
+                document.getElementById('admin-total-users').innerText = total + " คน";
+                document.getElementById('admin-avg-score').innerText = avg;
+                document.getElementById('admin-completion').innerText = compPercent + "%";
+                document.getElementById('admin-advanced').innerText = advancedUsers + " คน";
+
+                // จัดเรียงตาราง
+                tbody.innerHTML = '';
+                if(total === 0) { 
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-slate-500">ยังไม่มีผู้เรียน</td></tr>'; 
+                } else {
+                    dbUsers.forEach(u => {
+                        let badgeColor = u.score == 3 ? 'bg-emerald-100 text-emerald-700' : (u.score == 2 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
+                        tbody.innerHTML += `
+                            <tr class="hover:bg-slate-50 border-b border-slate-100 transition">
+                                <td class="p-3 font-medium">${u.id}</td>
+                                <td class="p-3 font-medium text-indigo-600">${u.name}</td>
+                                <td class="p-3"><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColor}">${u.score}/3 (${u.level})</span></td>
+                                <td class="p-3 text-xs text-slate-600">${u.path}</td>
+                                <td class="p-3"><div class="flex items-center gap-2"><div class="w-16 bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-indigo-500 h-full" style="width:${u.progress}%"></div></div><span class="text-xs font-bold text-slate-600">${u.progress}%</span></div></td>
+                            </tr>`;
+                    });
+                }
+
+                // 1. กราฟสมรรถนะ
+                const ctxCompetency = document.getElementById('adminCompetencyChart').getContext('2d');
+                if(adminCompetencyChart) adminCompetencyChart.destroy();
+                adminCompetencyChart = new Chart(ctxCompetency, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ระดับพื้นฐาน', 'ระดับปานกลาง', 'ระดับสูง'],
+                        datasets: [{ data: [basicCount, intermediateCount, advancedCount], backgroundColor: ['#94a3b8', '#3b82f6', '#10b981'], borderWidth: 0, hoverOffset: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } }, cutout: '70%' }
+                });
+
+                // 2. กราฟวงกลมภาพรวมการเรียนจบ
+                const totalPossibleLessons = total * courseData.length;
+                const uncompletedLessons = Math.max(0, totalPossibleLessons - totalCompletedLessons);
+                const ctxProgress = document.getElementById('adminProgressDonutChart').getContext('2d');
+                if(adminProgressDonutChart) adminProgressDonutChart.destroy();
+                adminProgressDonutChart = new Chart(ctxProgress, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['บทเรียนที่เรียนจบแล้ว', 'บทเรียนที่ยังไม่ได้เรียน'],
+                        datasets: [{ data: [totalCompletedLessons, uncompletedLessons], backgroundColor: ['#10b981', '#e2e8f0'], borderWidth: 0, hoverOffset: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } }, cutout: '70%' }
+                });
+
+                // 3. กราฟแท่งคะแนนเฉลี่ยรายบท (ข้อมูลจำลองตัวอย่าง)
+                const ctxChapterBar = document.getElementById('adminChapterBarChart').getContext('2d');
+                if(adminChapterBarChart) adminChapterBarChart.destroy();
+                adminChapterBarChart = new Chart(ctxChapterBar, {
+                    type: 'bar',
+                    data: {
+                        labels: ['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5'],
+                        datasets: [{ label: 'คะแนนเฉลี่ย (ตัวอย่าง)', data: [8.5, 7.8, 8.2, 7.5, 8.0], backgroundColor: '#6366f1', borderRadius: 6 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } } }, plugins: { legend: { display: false } } }
+                });
+
+            } catch(e) { 
+                console.error(e);
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-red-500">❌ เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>'; 
+            }
         }
 
         initApp();
