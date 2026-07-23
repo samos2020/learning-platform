@@ -6,7 +6,7 @@
     <title>EduAdaptive - แพลตฟอร์มการเรียนรู้แบบปรับเหมาะด้าน AI</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js สำหรับทำกราฟแดชบอร์ดแอดมิน -->
+    <!-- Chart.js สำหรับทำกราฟ -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- ฟอนต์ Sarabun -->
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -84,7 +84,6 @@
                 </div>
 
                 <div class="p-8 md:p-10">
-                    <!-- โซนเข้าสู่ระบบ -->
                     <div id="form-login" class="space-y-5">
                         <div class="text-center mb-6">
                             <h2 class="text-2xl font-bold text-slate-900">ยินดีต้อนรับกลับมา</h2>
@@ -103,7 +102,6 @@
                         </button>
                     </div>
 
-                    <!-- โซนสมัครสมาชิก -->
                     <div id="form-register" class="hidden space-y-5">
                         <div class="text-center mb-6">
                             <h2 class="text-2xl font-bold text-slate-900">สร้างบัญชีผู้เรียน</h2>
@@ -172,6 +170,7 @@
         <!-- 4. หน้า DASHBOARD & ระบบบทเรียน -->
         <div class="max-w-5xl mx-auto p-4 md:p-8">
             <div id="view-dashboard" class="hidden space-y-6">
+                <!-- ส่วนหัว Dashboard -->
                 <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-[2rem] p-8 md:p-10 text-white shadow-xl shadow-indigo-200 flex flex-col md:flex-row justify-between items-center">
                     <div>
                         <h2 class="text-3xl font-bold mb-2">ยินดีต้อนรับ, <span id="display-student-name" class="text-indigo-200">ผู้ใช้งาน</span></h2>
@@ -185,6 +184,7 @@
                     </div>
                 </div>
 
+                <!-- ส่วนความคืบหน้าและหลักสูตร -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm md:col-span-1 space-y-4">
                         <h3 class="font-bold text-lg text-slate-900 border-b pb-2">📊 ความคืบหน้า</h3>
@@ -200,6 +200,22 @@
                     <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm md:col-span-2 space-y-4">
                         <h3 class="font-bold text-lg text-slate-900 border-b pb-2">โครงสร้างหลักสูตร</h3>
                         <div id="course-list-container" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- ส่วนเพิ่มเติม: กราฟของนิสิต -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col">
+                        <h3 class="font-bold text-lg text-slate-900 border-b pb-2 mb-4">สัดส่วนการเรียนรู้</h3>
+                        <div class="relative h-56 w-full flex-grow">
+                            <canvas id="studentDonutChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col">
+                        <h3 class="font-bold text-lg text-slate-900 border-b pb-2 mb-4">คะแนนแบบทดสอบรายบท (ตัวอย่าง)</h3>
+                        <div class="relative h-56 w-full flex-grow">
+                            <canvas id="studentBarChart"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -262,7 +278,6 @@
                             ยินดีต้อนรับเข้าสู่บทเรียนแรก สำหรับนิสิตระดับปริญญาตรีทุกท่านครับ ในบทนี้เราจะมาทำความเข้าใจแนวคิดพื้นฐานเกี่ยวกับปัญญาประดิษฐ์ (AI) ผ่านวิดีโอด้านล่างนี้ครับ
                         </p>
                         
-                        <!-- โค้ด YouTube ฝังลงเว็บ (ปรับให้ยืดหดตามหน้าจออัตโนมัติ) -->
                         <div class="relative w-full overflow-hidden rounded-2xl shadow-md bg-slate-100" style="padding-top: 56.25%;">
                             <iframe class="absolute top-0 left-0 w-full h-full" 
                                 src="https://www.youtube.com/embed/Z55vxrVi-9c?si=vxIsE-jY-qp04axK" 
@@ -296,6 +311,9 @@
         let completedLessons = new Set();
         let curQ = 0; let userAnswers = {};
         window.userScore = 0; window.userLevel = "-"; window.userPath = "-";
+        
+        let studentDonutChart = null;
+        let studentBarChart = null;
 
         async function initApp() {
             renderCourseList();
@@ -324,7 +342,6 @@
             } catch(e) { console.log("Error loading DB", e); }
         }
 
-        // ฟังก์ชันตรวจสอบรหัสผ่านแอดมิน
         function checkAdminPassword() {
             const password = prompt("🔒 กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Admin Password):");
             if (password === "Admin1234") {
@@ -506,17 +523,74 @@
             switchView('dashboard');
         }
 
+        // อัปเดต UI และกราฟของผู้เรียน
         function updateProgressUI() {
             const percent = Math.round((completedLessons.size / courseData.length) * 100);
             document.getElementById('overall-progress-bar').style.width = percent + '%';
             document.getElementById('overall-progress-text').innerText = percent + '%';
-            document.getElementById('overall-progress-count').innerText = `${completedLessons.size}/5`;
+            document.getElementById('overall-progress-count').innerText = `${completedLessons.size}/${courseData.length}`;
 
             courseData.forEach(c => {
                 const badge = document.getElementById(`badge-list-${c.id}`);
                 if(badge) {
                     badge.innerHTML = completedLessons.has(c.id) ? '✓ เรียนจบแล้ว' : `บทที่ ${c.id}`;
                     badge.className = completedLessons.has(c.id) ? 'text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg' : 'text-xs font-bold text-slate-600 bg-slate-200 px-2.5 py-1 rounded-lg';
+                }
+            });
+
+            renderStudentCharts();
+        }
+
+        // วาดกราฟในแดชบอร์ดนักศึกษา
+        function renderStudentCharts() {
+            const completed = completedLessons.size;
+            const remaining = courseData.length - completed;
+
+            // 1. กราฟวงกลมแสดงสัดส่วนเรียนจบ
+            const ctxDonut = document.getElementById('studentDonutChart').getContext('2d');
+            if(studentDonutChart) studentDonutChart.destroy();
+            studentDonutChart = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['เรียนจบแล้ว', 'ยังไม่ได้เรียน'],
+                    datasets: [{
+                        data: [completed, remaining],
+                        backgroundColor: ['#10b981', '#e2e8f0'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } },
+                    cutout: '70%'
+                }
+            });
+
+            // 2. กราฟแท่งจำลองคะแนนท้ายบท
+            let mockScores = [];
+            courseData.forEach(c => {
+                // สมมติคะแนนเต็ม 10 ถ้าเรียนจบแล้วจะได้คะแนนสุ่ม 7-10 
+                mockScores.push(completedLessons.has(c.id) ? Math.floor(Math.random() * 4) + 7 : 0); 
+            });
+
+            const ctxBar = document.getElementById('studentBarChart').getContext('2d');
+            if(studentBarChart) studentBarChart.destroy();
+            studentBarChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5'],
+                    datasets: [{
+                        label: 'คะแนนแบบทดสอบ',
+                        data: mockScores,
+                        backgroundColor: '#6366f1',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } } },
+                    plugins: { legend: { display: false } }
                 }
             });
         }
