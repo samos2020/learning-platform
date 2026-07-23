@@ -177,26 +177,17 @@
 
             <!-- กราฟ Admin ทั้ง 3 ตัว -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- กราฟสมรรถนะ -->
                 <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
                     <h3 class="font-bold text-lg text-slate-800 mb-4">ระดับสมรรถนะผู้เรียน</h3>
-                    <div class="relative h-64 w-full">
-                        <canvas id="adminCompetencyChart"></canvas>
-                    </div>
+                    <div class="relative h-64 w-full"><canvas id="adminCompetencyChart"></canvas></div>
                 </div>
-                <!-- กราฟวงกลม สัดส่วนการเรียนจบรวม -->
                 <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
                     <h3 class="font-bold text-lg text-slate-800 mb-4">สัดส่วนความคืบหน้าภาพรวม</h3>
-                    <div class="relative h-64 w-full">
-                        <canvas id="adminProgressDonutChart"></canvas>
-                    </div>
+                    <div class="relative h-64 w-full"><canvas id="adminProgressDonutChart"></canvas></div>
                 </div>
-                <!-- กราฟแท่ง คะแนนแบบทดสอบรายบท -->
                 <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
                     <h3 class="font-bold text-lg text-slate-800 mb-4">คะแนนแบบทดสอบรายบท (ตัวอย่าง)</h3>
-                    <div class="relative h-64 w-full">
-                        <canvas id="adminChapterBarChart"></canvas>
-                    </div>
+                    <div class="relative h-64 w-full"><canvas id="adminChapterBarChart"></canvas></div>
                 </div>
             </div>
 
@@ -213,11 +204,12 @@
                                 <th class="p-3 font-medium">ชื่อ-นามสกุล</th>
                                 <th class="p-3 font-medium">คะแนนประเมิน</th>
                                 <th class="p-3 font-medium">เส้นทางที่ระบบจัดให้</th>
+                                <th class="p-3 font-medium text-center">เข้าใช้งาน</th>
                                 <th class="p-3 font-medium rounded-tr-xl">ความคืบหน้า</th>
                             </tr>
                         </thead>
                         <tbody id="admin-user-table" class="text-sm divide-y divide-slate-100">
-                            <tr><td colspan="5" class="text-center p-6 text-slate-500">คลิกที่ "โหลดข้อมูลใหม่" เพื่อดึงข้อมูล</td></tr>
+                            <tr><td colspan="6" class="text-center p-6 text-slate-500">คลิกที่ "โหลดข้อมูลใหม่" เพื่อดึงข้อมูล</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -334,21 +326,10 @@
                         <p class="text-slate-700 leading-relaxed text-lg">
                             ยินดีต้อนรับเข้าสู่บทเรียนแรก สำหรับนิสิตระดับปริญญาตรีทุกท่านครับ ในบทนี้เราจะมาทำความเข้าใจแนวคิดพื้นฐานเกี่ยวกับปัญญาประดิษฐ์ (AI) ผ่านวิดีโอด้านล่างนี้ครับ
                         </p>
-                        
                         <div class="relative w-full overflow-hidden rounded-2xl shadow-md bg-slate-100" style="padding-top: 56.25%;">
-                            <iframe class="absolute top-0 left-0 w-full h-full" 
-                                src="https://www.youtube.com/embed/Z55vxrVi-9c?si=vxIsE-jY-qp04axK" 
-                                title="YouTube video player" 
-                                frameborder="0" 
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                                referrerpolicy="strict-origin-when-cross-origin" 
-                                allowfullscreen>
-                            </iframe>
+                            <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/Z55vxrVi-9c?si=vxIsE-jY-qp04axK" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                         </div>
-
-                        <p class="text-slate-700 leading-relaxed">
-                            หลังจากรับชมวิดีโอจบแล้ว อย่าลืมทำความเข้าใจและลองนึกถึงการประยุกต์ใช้ AI ในการออกแบบสื่อดิจิทัล หรือการทำงานในอนาคตดูนะครับ
-                        </p>
+                        <p class="text-slate-700 leading-relaxed">หลังจากรับชมวิดีโอจบแล้ว อย่าลืมทำความเข้าใจและลองนึกถึงการประยุกต์ใช้ AI ในการออกแบบสื่อดิจิทัล หรือการทำงานในอนาคตดูนะครับ</p>
                     </div>
                 `
             },
@@ -369,29 +350,19 @@
         let curQ = 0; let userAnswers = {};
         window.userScore = 0; window.userLevel = "-"; window.userPath = "-";
         
-        // ตัวแปรกราฟฝั่งนิสิต
-        let studentDonutChart = null;
-        let studentBarChart = null;
-
-        // ตัวแปรกราฟฝั่ง Admin
-        let adminCompetencyChart = null;
-        let adminProgressDonutChart = null;
-        let adminChapterBarChart = null;
+        let studentDonutChart = null; let studentBarChart = null;
+        let adminCompetencyChart = null; let adminProgressDonutChart = null; let adminChapterBarChart = null;
 
         async function initApp() {
             renderCourseList();
-            
             const savedId = localStorage.getItem("adaptive_id");
             if(savedId) {
                 currentUserId = savedId; 
                 currentUserName = localStorage.getItem("adaptive_name");
-                
                 restoreUserDataFromLocal(currentUserId);
-                
                 document.getElementById('display-student-id').innerText = currentUserId;
                 document.getElementById('display-student-name').innerText = currentUserName;
                 switchView('dashboard');
-                
                 fetchUsersDB(); 
             } else {
                 switchView('landing');
@@ -407,24 +378,18 @@
 
         function checkAdminPassword() {
             const password = prompt("🔒 กรุณากรอกรหัสผ่านผู้ดูแลระบบ (Admin Password):");
-            if (password === "Admin1234") {
-                switchView('admin-dashboard');
-            } else if (password !== null && password !== "") {
-                alert("❌ รหัสผ่านไม่ถูกต้อง! การเข้าถึงถูกปฏิเสธ");
-            }
+            if (password === "Admin1234") { switchView('admin-dashboard'); } 
+            else if (password !== null && password !== "") { alert("❌ รหัสผ่านไม่ถูกต้อง! การเข้าถึงถูกปฏิเสธ"); }
         }
 
         function restoreUserDataFromLocal(id) {
             window.userScore = parseInt(localStorage.getItem('adaptive_score_' + id)) || 0;
             window.userLevel = localStorage.getItem('adaptive_level_' + id) || "-";
             window.userPath = localStorage.getItem('adaptive_path_' + id) || "-";
-            
             completedLessons.clear();
             const savedComp = localStorage.getItem('adaptive_completed_' + id);
-            if(savedComp) {
-                JSON.parse(savedComp).forEach(val => completedLessons.add(val));
-            }
-
+            if(savedComp) { JSON.parse(savedComp).forEach(val => completedLessons.add(val)); }
+            
             const btnArea = document.getElementById('dashboard-action-btn');
             if (window.userLevel !== "-") {
                 btnArea.innerHTML = `<button onclick="showResultOnly()" class="bg-indigo-100 text-indigo-700 font-bold px-8 py-3.5 rounded-xl shadow-sm hover:bg-indigo-200 transition">📈 ดูผลการวิเคราะห์เส้นทางของคุณ</button>`;
@@ -445,13 +410,11 @@
             if(mode === 'login') {
                 document.getElementById('tab-login').className = "w-1/2 py-4 text-center tab-active transition";
                 document.getElementById('tab-register').className = "w-1/2 py-4 text-center tab-inactive transition";
-                document.getElementById('form-login').classList.remove('hidden');
-                document.getElementById('form-register').classList.add('hidden');
+                document.getElementById('form-login').classList.remove('hidden'); document.getElementById('form-register').classList.add('hidden');
             } else {
                 document.getElementById('tab-register').className = "w-1/2 py-4 text-center tab-active transition";
                 document.getElementById('tab-login').className = "w-1/2 py-4 text-center tab-inactive transition";
-                document.getElementById('form-register').classList.remove('hidden');
-                document.getElementById('form-login').classList.add('hidden');
+                document.getElementById('form-register').classList.remove('hidden'); document.getElementById('form-login').classList.add('hidden');
             }
         }
 
@@ -462,18 +425,12 @@
             const btn = document.getElementById('btn-reg-submit');
 
             if(!id || !name || !pass) { alert("กรุณากรอกข้อมูลให้ครบถ้วน"); return; }
-            
             await fetchUsersDB(); 
-            if(dbUsers.find(u => u.id === id)) {
-                alert("ชื่อผู้ใช้งานนี้มีในระบบแล้ว กรุณาเข้าสู่ระบบ หรือเปลี่ยนชื่อผู้ใช้งานใหม่"); return;
-            }
+            if(dbUsers.find(u => u.id === id)) { alert("ชื่อผู้ใช้งานนี้มีในระบบแล้ว กรุณาเข้าสู่ระบบ"); return; }
 
             btn.innerText = "กำลังสมัครสมาชิก..."; btn.disabled = true;
-
             const data = { action: 'register', id: id, name: name, password: pass };
-            await fetch(GOOGLE_API_URL, {
-                method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data)
-            });
+            await fetch(GOOGLE_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) });
 
             alert("สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ");
             await fetchUsersDB(); 
@@ -488,31 +445,33 @@
             const btn = document.getElementById('btn-login-submit');
             
             if(!id || !pass) { alert("กรุณากรอกชื่อผู้ใช้งานและรหัสผ่าน"); return; }
-            
             btn.innerText = "กำลังตรวจสอบ..."; btn.disabled = true;
             await fetchUsersDB();
 
             const user = dbUsers.find(u => u.id === id && u.password === pass);
             if(user) {
                 currentUserId = user.id; currentUserName = user.name;
-                
                 localStorage.setItem("adaptive_id", currentUserId);
                 localStorage.setItem("adaptive_name", currentUserName);
                 localStorage.setItem("adaptive_score_" + currentUserId, user.score || 0);
                 localStorage.setItem("adaptive_level_" + currentUserId, user.level || "-");
                 localStorage.setItem("adaptive_path_" + currentUserId, user.path || "-");
-                
                 let compArr = [];
-                if(user.completed && user.completed !== "") {
-                    compArr = user.completed.split(',').filter(x=>x).map(x=>parseInt(x));
-                }
+                if(user.completed && user.completed !== "") { compArr = user.completed.split(',').filter(x=>x).map(x=>parseInt(x)); }
                 localStorage.setItem("adaptive_completed_" + currentUserId, JSON.stringify(compArr));
                 
                 restoreUserDataFromLocal(currentUserId);
 
+                // ส่ง API ไปนับจำนวนการล็อกอิน
+                fetch(GOOGLE_API_URL, { 
+                    method: "POST", 
+                    mode: "no-cors", 
+                    headers: { "Content-Type": "text/plain" }, 
+                    body: JSON.stringify({ action: 'record_login', id: currentUserId }) 
+                });
+
                 document.getElementById('display-student-id').innerText = currentUserId;
                 document.getElementById('display-student-name').innerText = currentUserName;
-                
                 switchView('dashboard');
             } else {
                 alert("ชื่อผู้ใช้งาน หรือ รหัสผ่านไม่ถูกต้อง");
@@ -520,17 +479,11 @@
             btn.innerText = "เข้าสู่ระบบ"; btn.disabled = false;
         }
 
-        function handleLogout() {
-            localStorage.clear();
-            currentUserId = ""; currentUserName = "";
-            switchView('landing');
-        }
+        function handleLogout() { localStorage.clear(); currentUserId = ""; currentUserName = ""; switchView('landing'); }
 
-        // ================= ควบคุม UI =================
         function updateNavbar(view) {
             const nav = document.getElementById('nav-menu');
-            if(view === 'landing' || view === 'auth') nav.classList.add('hidden');
-            else nav.classList.remove('hidden');
+            if(view === 'landing' || view === 'auth') nav.classList.add('hidden'); else nav.classList.remove('hidden');
         }
 
         function switchView(viewName) {
@@ -549,8 +502,7 @@
         }
 
         function renderCourseList() {
-            const container = document.getElementById('course-list-container');
-            container.innerHTML = '';
+            const container = document.getElementById('course-list-container'); container.innerHTML = '';
             courseData.forEach(c => {
                 container.innerHTML += `
                     <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50 flex justify-between items-center group">
@@ -580,10 +532,7 @@
         }
 
         function markLessonComplete(id) {
-            completedLessons.add(id);
-            updateProgressUI();
-            saveUserDataToAPI(); 
-            switchView('dashboard');
+            completedLessons.add(id); updateProgressUI(); saveUserDataToAPI(); switchView('dashboard');
         }
 
         function updateProgressUI() {
@@ -599,60 +548,43 @@
                     badge.className = completedLessons.has(c.id) ? 'text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg' : 'text-xs font-bold text-slate-600 bg-slate-200 px-2.5 py-1 rounded-lg';
                 }
             });
-
             renderStudentCharts();
         }
 
         function renderStudentCharts() {
-            const completed = completedLessons.size;
-            const remaining = courseData.length - completed;
-
+            const completed = completedLessons.size; const remaining = courseData.length - completed;
             const ctxDonut = document.getElementById('studentDonutChart').getContext('2d');
             if(studentDonutChart) studentDonutChart.destroy();
             studentDonutChart = new Chart(ctxDonut, {
                 type: 'doughnut',
-                data: {
-                    labels: ['เรียนจบแล้ว', 'ยังไม่ได้เรียน'],
-                    datasets: [{
-                        data: [completed, remaining],
-                        backgroundColor: ['#10b981', '#e2e8f0'],
-                        borderWidth: 0, hoverOffset: 4
-                    }]
-                },
+                data: { labels: ['เรียนจบแล้ว', 'ยังไม่ได้เรียน'], datasets: [{ data: [completed, remaining], backgroundColor: ['#10b981', '#e2e8f0'], borderWidth: 0, hoverOffset: 4 }] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } }, cutout: '70%' }
             });
 
             let mockScores = [];
             courseData.forEach(c => { mockScores.push(completedLessons.has(c.id) ? Math.floor(Math.random() * 4) + 7 : 0); });
-
             const ctxBar = document.getElementById('studentBarChart').getContext('2d');
             if(studentBarChart) studentBarChart.destroy();
             studentBarChart = new Chart(ctxBar, {
                 type: 'bar',
-                data: {
-                    labels: ['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5'],
-                    datasets: [{ label: 'คะแนนแบบทดสอบ', data: mockScores, backgroundColor: '#6366f1', borderRadius: 6 }]
-                },
+                data: { labels: ['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5'], datasets: [{ label: 'คะแนนแบบทดสอบ', data: mockScores, backgroundColor: '#6366f1', borderRadius: 6 }] },
                 options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } } }, plugins: { legend: { display: false } } }
             });
         }
 
         function saveUserDataToAPI() {
             if(!currentUserId) return;
-            
             localStorage.setItem("adaptive_score_" + currentUserId, window.userScore);
             localStorage.setItem("adaptive_level_" + currentUserId, window.userLevel);
             localStorage.setItem("adaptive_path_" + currentUserId, window.userPath);
             localStorage.setItem("adaptive_completed_" + currentUserId, JSON.stringify(Array.from(completedLessons)));
-
+            
             const progress = Math.round((completedLessons.size / courseData.length) * 100);
             const completedStr = Array.from(completedLessons).join(','); 
-            
             const data = { action: 'update', id: currentUserId, score: window.userScore, level: window.userLevel, path: window.userPath, progress: progress, completed: completedStr };
             fetch(GOOGLE_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) });
         }
 
-        // ================= ข้อสอบ =================
         function renderQuestion() {
             const item = questions[curQ];
             document.getElementById('q-counter').innerText = `คำถามที่ ${curQ + 1}/${questions.length}`;
@@ -670,68 +602,51 @@
         function prevQ() { if(curQ > 0) { curQ--; renderQuestion(); } }
         
         function calculateResult() {
-            let score = 0;
-            questions.forEach((q, i) => { if(userAnswers[i] === q.correct) score++; });
-            
+            let score = 0; questions.forEach((q, i) => { if(userAnswers[i] === q.correct) score++; });
             let level = score === 3 ? "ระดับสูง" : (score === 2 ? "ระดับปานกลาง" : "ระดับพื้นฐาน");
             let pathDesc = score === 3 ? "แนะนำศึกษา บทที่ 4" : (score === 2 ? "แนะนำศึกษา บทที่ 2 และ 3" : "แนะนำเริ่ม บทที่ 1");
             let target = score === 3 ? "lesson-4" : (score === 2 ? "lesson-2" : "lesson-1");
-            
             window.userScore = score; window.userLevel = level; window.userPath = pathDesc;
             
             const btnArea = document.getElementById('dashboard-action-btn');
             btnArea.innerHTML = `<button onclick="showResultOnly()" class="bg-indigo-100 text-indigo-700 font-bold px-8 py-3.5 rounded-xl shadow-sm hover:bg-indigo-200 transition">📈 ดูผลการวิเคราะห์เส้นทางของคุณ</button>`;
-
             document.getElementById('res-score').innerText = `${score}/3`;
             document.getElementById('res-level').innerText = level;
             document.getElementById('res-path').innerText = pathDesc;
             document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('${target}')" class="w-full px-8 py-4 bg-indigo-600 text-white font-bold rounded-xl shadow-lg hover:bg-indigo-700 transition">🚀 เริ่มเรียนตามเส้นทางที่แนะนำ</button>`;
-            
-            saveUserDataToAPI(); 
-            switchView('result');
+            saveUserDataToAPI(); switchView('result');
         }
 
-        // ================= ADMIN =================
         async function updateAdminDashboard() {
             const tbody = document.getElementById('admin-user-table');
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center p-8 text-indigo-600 font-bold animate-pulse">กำลังโหลดข้อมูล... ⏳</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center p-8 text-indigo-600 font-bold animate-pulse">กำลังโหลดข้อมูล... ⏳</td></tr>';
             try {
                 await fetchUsersDB();
                 const total = dbUsers.length;
                 
-                // คำนวณสถิติ
-                let totalCompletedLessons = 0;
-                let sumScore = 0;
-                let completedUsers = 0;
-                let advancedUsers = 0;
+                let totalCompletedLessons = 0, sumScore = 0, completedUsers = 0, advancedUsers = 0;
                 let basicCount = 0, intermediateCount = 0, advancedCount = 0;
 
                 dbUsers.forEach(u => {
-                    const uScore = parseInt(u.score) || 0;
-                    sumScore += uScore;
+                    const uScore = parseInt(u.score) || 0; sumScore += uScore;
                     if (u.progress == 100) completedUsers++;
                     if (u.score == 3) { advancedUsers++; advancedCount++; }
                     else if (u.score == 2) intermediateCount++;
                     else basicCount++;
-
-                    if(u.completed && u.completed !== "") {
-                        totalCompletedLessons += u.completed.split(',').filter(x=>x).length;
-                    }
+                    if(u.completed && u.completed !== "") { totalCompletedLessons += u.completed.split(',').filter(x=>x).length; }
                 });
 
                 const avg = total > 0 ? (sumScore / total).toFixed(1) : 0;
                 const compPercent = total > 0 ? Math.round((completedUsers / total) * 100) : 0;
 
-                // อัปเดตตัวเลขสรุป
                 document.getElementById('admin-total-users').innerText = total + " คน";
                 document.getElementById('admin-avg-score').innerText = avg;
                 document.getElementById('admin-completion').innerText = compPercent + "%";
                 document.getElementById('admin-advanced').innerText = advancedUsers + " คน";
 
-                // จัดเรียงตาราง
                 tbody.innerHTML = '';
                 if(total === 0) { 
-                    tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-slate-500">ยังไม่มีผู้เรียน</td></tr>'; 
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center p-6 text-slate-500">ยังไม่มีผู้เรียน</td></tr>'; 
                 } else {
                     dbUsers.forEach(u => {
                         let badgeColor = u.score == 3 ? 'bg-emerald-100 text-emerald-700' : (u.score == 2 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
@@ -741,52 +656,41 @@
                                 <td class="p-3 font-medium text-indigo-600">${u.name}</td>
                                 <td class="p-3"><span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColor}">${u.score}/3 (${u.level})</span></td>
                                 <td class="p-3 text-xs text-slate-600">${u.path}</td>
+                                <td class="p-3 text-center text-sm font-bold text-amber-600">${u.loginCount || 0} ครั้ง</td>
                                 <td class="p-3"><div class="flex items-center gap-2"><div class="w-16 bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-indigo-500 h-full" style="width:${u.progress}%"></div></div><span class="text-xs font-bold text-slate-600">${u.progress}%</span></div></td>
                             </tr>`;
                     });
                 }
 
-                // 1. กราฟสมรรถนะ
                 const ctxCompetency = document.getElementById('adminCompetencyChart').getContext('2d');
                 if(adminCompetencyChart) adminCompetencyChart.destroy();
                 adminCompetencyChart = new Chart(ctxCompetency, {
                     type: 'doughnut',
-                    data: {
-                        labels: ['ระดับพื้นฐาน', 'ระดับปานกลาง', 'ระดับสูง'],
-                        datasets: [{ data: [basicCount, intermediateCount, advancedCount], backgroundColor: ['#94a3b8', '#3b82f6', '#10b981'], borderWidth: 0, hoverOffset: 4 }]
-                    },
+                    data: { labels: ['ระดับพื้นฐาน', 'ระดับปานกลาง', 'ระดับสูง'], datasets: [{ data: [basicCount, intermediateCount, advancedCount], backgroundColor: ['#94a3b8', '#3b82f6', '#10b981'], borderWidth: 0, hoverOffset: 4 }] },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } }, cutout: '70%' }
                 });
 
-                // 2. กราฟวงกลมภาพรวมการเรียนจบ
                 const totalPossibleLessons = total * courseData.length;
                 const uncompletedLessons = Math.max(0, totalPossibleLessons - totalCompletedLessons);
                 const ctxProgress = document.getElementById('adminProgressDonutChart').getContext('2d');
                 if(adminProgressDonutChart) adminProgressDonutChart.destroy();
                 adminProgressDonutChart = new Chart(ctxProgress, {
                     type: 'doughnut',
-                    data: {
-                        labels: ['บทเรียนที่เรียนจบแล้ว', 'บทเรียนที่ยังไม่ได้เรียน'],
-                        datasets: [{ data: [totalCompletedLessons, uncompletedLessons], backgroundColor: ['#10b981', '#e2e8f0'], borderWidth: 0, hoverOffset: 4 }]
-                    },
+                    data: { labels: ['บทเรียนที่เรียนจบแล้ว', 'บทเรียนที่ยังไม่ได้เรียน'], datasets: [{ data: [totalCompletedLessons, uncompletedLessons], backgroundColor: ['#10b981', '#e2e8f0'], borderWidth: 0, hoverOffset: 4 }] },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } }, cutout: '70%' }
                 });
 
-                // 3. กราฟแท่งคะแนนเฉลี่ยรายบท (ข้อมูลจำลองตัวอย่าง)
                 const ctxChapterBar = document.getElementById('adminChapterBarChart').getContext('2d');
                 if(adminChapterBarChart) adminChapterBarChart.destroy();
                 adminChapterBarChart = new Chart(ctxChapterBar, {
                     type: 'bar',
-                    data: {
-                        labels: ['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5'],
-                        datasets: [{ label: 'คะแนนเฉลี่ย (ตัวอย่าง)', data: [8.5, 7.8, 8.2, 7.5, 8.0], backgroundColor: '#6366f1', borderRadius: 6 }]
-                    },
+                    data: { labels: ['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5'], datasets: [{ label: 'คะแนนเฉลี่ย (ตัวอย่าง)', data: [8.5, 7.8, 8.2, 7.5, 8.0], backgroundColor: '#6366f1', borderRadius: 6 }] },
                     options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } } }, plugins: { legend: { display: false } } }
                 });
 
             } catch(e) { 
                 console.error(e);
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-red-500">❌ เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>'; 
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center p-6 text-red-500">❌ เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>'; 
             }
         }
 
