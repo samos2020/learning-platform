@@ -32,7 +32,7 @@
                 </button>
                 <div class="w-px h-6 bg-slate-300 mx-2"></div>
                 <button onclick="switchView('dashboard')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">หน้าบทเรียน</button>
-                <button onclick="switchView('landing')" class="px-5 py-2.5 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-xl transition shadow-md">ออกจากระบบ</button>
+                <button onclick="handleLogout()" class="px-5 py-2.5 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-xl transition shadow-md">ออกจากระบบ</button>
             </div>
         </div>
     </nav>
@@ -318,14 +318,22 @@
         let userAnswers = {};
         let adminChartInstance = null;
 
-        // ตัวแปรเก็บข้อมูลส่วนตัวชั่วคราวเพื่อส่ง API
         window.userScore = 0;
         window.userLevel = "-";
         window.userPath = "-";
 
         function initApp() {
             renderCourseList();
-            switchView('landing');
+            
+            // เช็คว่ามีข้อมูลล็อกอินค้างอยู่ในเครื่องหรือไม่ (Auto-Login)
+            const savedId = localStorage.getItem("adaptive_student_id");
+            if(savedId) {
+                currentUserId = savedId;
+                document.getElementById('display-student-id').innerText = currentUserId;
+                switchView('dashboard');
+            } else {
+                switchView('landing');
+            }
         }
 
         function updateNavbar(view) {
@@ -363,11 +371,22 @@
                 return;
             }
             currentUserId = val;
+            
+            // บันทึกรหัสนักศึกษาลงในเครื่อง (LocalStorage)
+            localStorage.setItem("adaptive_student_id", currentUserId);
+            
             document.getElementById('display-student-id').innerText = currentUserId;
             completedLessons.clear(); // รีเซ็ตสถานะเมื่อล็อกอินใหม่
             window.userScore = 0; window.userLevel = "-"; window.userPath = "-";
             switchView('dashboard');
             saveUserDataToAPI(); // สร้าง Record ไว้ใน Sheets ทันที
+        }
+
+        function handleLogout() {
+            // ลบความจำออกจากเครื่อง
+            localStorage.removeItem("adaptive_student_id");
+            currentUserId = "";
+            switchView('landing');
         }
 
         function renderCourseList() {
