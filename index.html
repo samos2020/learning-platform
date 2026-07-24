@@ -251,6 +251,8 @@
                     <div>
                         <h2 class="text-4xl font-black mb-2">สวัสดี, <span id="display-student-name" class="text-amber-300">ผู้ใช้งาน</span>!</h2>
                         <p class="font-medium text-lg opacity-90 mb-6">Username: <span id="display-student-id"></span> | พร้อมลุยบทเรียนวันนี้หรือยัง?</p>
+                        
+                        <!-- ปุ่มจะถูกจัดการโดย Javascript ว่าจะให้ทำแบบทดสอบหรือดูผลลัพธ์ -->
                         <div id="dashboard-action-btn">
                             <button onclick="switchView('test')" class="bg-amber-300 text-slate-900 font-black px-8 py-4 brutal-btn text-lg">✍️ เริ่มทำแบบประเมินวินิจฉัย</button>
                         </div>
@@ -316,10 +318,16 @@
                 </div>
             </div>
 
-            <!-- ผลลัพธ์พร้อมบทวิเคราะห์แบบ Personalized -->
+            <!-- ผลลัพธ์และกราฟใยแมงมุม -->
             <div id="view-result" class="hidden brutal-card p-8 md:p-12 text-center max-w-2xl mx-auto space-y-8 mt-8 bg-white">
                 <div class="inline-flex items-center justify-center w-24 h-24 bg-amber-300 border-4 border-slate-900 rounded-full text-5xl mb-2 shadow-[4px_4px_0_0_#0f172a]">🏆</div>
                 <h2 class="text-4xl font-black text-slate-900">วิเคราะห์สำเร็จ!</h2>
+                
+                <!-- พื้นที่แสดงกราฟใยแมงมุม (Radar Chart) -->
+                <div class="relative w-full max-w-sm mx-auto h-72 border-4 border-slate-900 bg-slate-50 p-4 rounded-xl shadow-inner mt-6">
+                    <canvas id="resultRadarChart"></canvas>
+                </div>
+
                 <div class="bg-indigo-100 p-6 border-4 border-slate-900 text-left space-y-4 shadow-inner">
                     <div class="flex justify-between border-b-2 border-indigo-200 pb-2"><span class="font-bold text-lg">คะแนนรวม:</span> <span id="res-score" class="font-black text-2xl text-indigo-600"></span></div>
                     <div class="flex justify-between border-b-2 border-indigo-200 pb-2"><span class="font-bold text-lg">ระดับสมรรถนะ:</span> <span id="res-level" class="font-black text-xl text-slate-800"></span></div>
@@ -372,7 +380,6 @@
             { id: 5, title: "การสร้างสรรค์โครงงานนวัตกรรมดิจิทัล", content: "<p>เนื้อหาบทที่ 5...</p>" }
         ];
 
-        // ข้อสอบใหม่ 12 ข้อ พร้อมจัดหมวดหมู่ (domain)
         const questions = [
             // ด้านที่ 1: ความรู้พื้นฐาน (Basic)
             { q: "1. Generative AI ในบริบทของการผลิตสื่อดิจิทัล มีความหมายตรงกับข้อใดมากที่สุด?", options: ["ก. โปรแกรมสำหรับคำนวณและประมวลผลข้อมูลตัวเลขทางสถิติ", "ข. ปัญญาประดิษฐ์ที่สามารถสร้างเนื้อหาใหม่ได้ เช่น ข้อความ ภาพ หรือเสียง", "ค. หุ่นยนต์ที่ทำหน้าที่ตอบแชทลูกค้าแทนมนุษย์ในแพลตฟอร์มอีคอมเมิร์ซ", "ง. ระบบปฏิบัติการคอมพิวเตอร์ที่พัฒนาโดย Google", "จ. ซอฟต์แวร์ตัดต่อวิดีโอแบบออฟไลน์ที่ไม่ต้องพึ่งพาอินเทอร์เน็ต"], correct: 1, domain: "basic" },
@@ -398,6 +405,7 @@
         
         let studentDonutChart = null; let studentBarChart = null;
         let adminCompetencyChart = null; let adminProgressDonutChart = null; let adminChapterBarChart = null;
+        let resultRadarChart = null; // ตัวแปรกราฟใยแมงมุม
 
         Chart.defaults.font.family = "'Kanit', sans-serif";
 
@@ -427,6 +435,7 @@
             else if (password !== null && password !== "") { alert("❌ รหัสผ่านไม่ถูกต้อง!"); }
         }
 
+        // --- แก้บั๊กความจำ: ดึงข้อมูลจาก Local อย่างเดียวเพื่อป้องกันเซิร์ฟเวอร์ดีเลย์ ---
         function restoreUserDataFromLocal(id) {
             window.userScore = parseInt(localStorage.getItem('adaptive_score_' + id)) || 0;
             window.userLevel = localStorage.getItem('adaptive_level_' + id) || "-";
@@ -435,6 +444,7 @@
             const savedComp = localStorage.getItem('adaptive_completed_' + id);
             if(savedComp) { JSON.parse(savedComp).forEach(val => completedLessons.add(val)); }
             
+            // อัปเดตปุ่มในหน้า Dashboard ทันที
             const btnArea = document.getElementById('dashboard-action-btn');
             if (window.userLevel !== "-") {
                 btnArea.innerHTML = `<button onclick="showResultOnly()" class="bg-white text-slate-900 border-2 border-slate-900 shadow-[4px_4px_0_0_#0f172a] hover:-translate-y-1 transition-all font-black px-8 py-3 rounded text-lg">📊 ดูผลวิเคราะห์ของฉัน</button>`;
@@ -443,11 +453,55 @@
             }
         }
 
+        // ฟังก์ชันวาดกราฟใยแมงมุม (Radar Chart)
+        function drawRadarChart(dataArr) {
+            const ctx = document.getElementById('resultRadarChart').getContext('2d');
+            if (resultRadarChart) resultRadarChart.destroy();
+            resultRadarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['พื้นฐาน (Basic)', 'การประยุกต์ใช้ (Usage)', 'ความคิดสร้างสรรค์ (Creative)'],
+                    datasets: [{
+                        label: 'คะแนนของคุณ',
+                        data: dataArr,
+                        backgroundColor: 'rgba(99, 102, 241, 0.4)', // สี indigo ใสๆ
+                        borderColor: '#4f46e5',
+                        pointBackgroundColor: '#f59e0b', // สี amber
+                        pointBorderColor: '#0f172a',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#cbd5e1' },
+                            grid: { color: '#e2e8f0' },
+                            pointLabels: { 
+                                font: { family: "'Kanit', sans-serif", size: 14, weight: 'bold' }, 
+                                color: '#0f172a' 
+                            },
+                            ticks: { min: 0, max: 4, stepSize: 1, display: false }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
         function showResultOnly() {
             document.getElementById('res-score').innerText = `${window.userScore}/12`;
             document.getElementById('res-level').innerText = window.userLevel;
             document.getElementById('res-path').innerHTML = window.userPath;
             document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('dashboard')" class="w-full px-8 py-4 bg-slate-900 text-white font-black text-xl brutal-btn">กลับหน้าหลัก</button>`;
+            
+            // ดึงคะแนนรายด้านมาวาดกราฟ
+            const radarData = JSON.parse(localStorage.getItem("adaptive_radar_" + currentUserId)) || [0, 0, 0];
+            drawRadarChart(radarData);
+
             switchView('result');
         }
 
@@ -487,12 +541,24 @@
             const user = dbUsers.find(u => u.id === id && u.password === pass);
             if(user) {
                 currentUserId = user.id; currentUserName = user.name;
-                localStorage.setItem("adaptive_id", currentUserId); localStorage.setItem("adaptive_name", currentUserName);
-                localStorage.setItem("adaptive_score_" + currentUserId, user.score || 0);
-                localStorage.setItem("adaptive_level_" + currentUserId, user.level || "-");
-                localStorage.setItem("adaptive_path_" + currentUserId, user.path || "-");
-                let compArr = []; if(user.completed && user.completed !== "") { compArr = user.completed.split(',').filter(x=>x).map(x=>parseInt(x)); }
-                localStorage.setItem("adaptive_completed_" + currentUserId, JSON.stringify(compArr));
+                localStorage.setItem("adaptive_id", currentUserId); 
+                localStorage.setItem("adaptive_name", currentUserName);
+                
+                // แก้บั๊กความจำ: เช็คว่าถ้าฐานข้อมูลยังว่าง (เซิร์ฟเวอร์ดีเลย์) แต่ Local มีค่า ให้ยึด Local เป็นหลัก
+                const localLevel = localStorage.getItem("adaptive_level_" + currentUserId);
+                if (user.level && user.level !== "-") {
+                    localStorage.setItem("adaptive_score_" + currentUserId, user.score);
+                    localStorage.setItem("adaptive_level_" + currentUserId, user.level);
+                    localStorage.setItem("adaptive_path_" + currentUserId, user.path);
+                    let compArr = []; if(user.completed && user.completed !== "") { compArr = user.completed.split(',').filter(x=>x).map(x=>parseInt(x)); }
+                    localStorage.setItem("adaptive_completed_" + currentUserId, JSON.stringify(compArr));
+                } else if (!localLevel) {
+                    // ถ้าไม่มีค่าทั้งคู่
+                    localStorage.setItem("adaptive_score_" + currentUserId, 0);
+                    localStorage.setItem("adaptive_level_" + currentUserId, "-");
+                    localStorage.setItem("adaptive_path_" + currentUserId, "-");
+                }
+
                 restoreUserDataFromLocal(currentUserId);
                 fetch(GOOGLE_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: 'record_login', id: currentUserId }) });
                 document.getElementById('display-student-id').innerText = currentUserId; document.getElementById('display-student-name').innerText = currentUserName;
@@ -618,7 +684,6 @@
             let score = 0;
             let scores = { basic: 0, usage: 0, creative: 0 };
             
-            // 1. ตรวจคำตอบและแยกคะแนนลงตะกร้าแต่ละด้าน
             questions.forEach((q, i) => { 
                 if(userAnswers[i] === q.correct) {
                     score++;
@@ -626,16 +691,13 @@
                 } 
             });
 
-            // 2. คำนวณระดับภาพรวม (เต็ม 12 คะแนน)
             let level = score >= 10 ? "ระดับสูง" : (score >= 6 ? "ระดับปานกลาง" : "ระดับพื้นฐาน");
             
-            // 3. วิเคราะห์หาจุดอ่อนที่สุด เพื่อให้คำแนะนำเจาะจง
             let lowestDomain = "basic";
             let lowestScore = scores.basic;
             if (scores.usage < lowestScore) { lowestScore = scores.usage; lowestDomain = "usage"; }
             if (scores.creative < lowestScore) { lowestScore = scores.creative; lowestDomain = "creative"; }
 
-            // 4. สร้างคำแนะนำแบบ Personalized
             let pathDesc = "";
             let target = "lesson-1";
 
@@ -653,7 +715,14 @@
                 target = "lesson-4";
             }
 
+            // บันทึกค่าระดับรวม
             window.userScore = score; window.userLevel = level; window.userPath = pathDesc;
+            
+            // บันทึกค่าแยกรายด้าน (สำหรับกราฟเรดาร์) ลง Local Storage
+            const radarScores = [scores.basic, scores.usage, scores.creative];
+            localStorage.setItem("adaptive_radar_" + currentUserId, JSON.stringify(radarScores));
+
+            // เรียกให้ระบบฟื้นความจำและเปลี่ยนปุ่มในหน้า Dashboard เป็น "ดูผลวิเคราะห์ของฉัน" ทันที
             restoreUserDataFromLocal(currentUserId);
             
             document.getElementById('res-score').innerText = `${score}/12`;
@@ -661,7 +730,11 @@
             document.getElementById('res-path').innerHTML = pathDesc;
             document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('${target}')" class="w-full px-8 py-4 bg-emerald-400 text-slate-900 font-black text-xl brutal-btn">🚀 เริ่มเรียนตามเส้นทางที่ระบบแนะนำ</button>`;
             
-            saveUserDataToAPI(); switchView('result');
+            // วาดกราฟใยแมงมุม
+            drawRadarChart(radarScores);
+
+            saveUserDataToAPI(); 
+            switchView('result');
         }
 
         async function updateAdminDashboard() {
@@ -673,7 +746,6 @@
                 dbUsers.forEach(u => {
                     const uScore = parseInt(u.score) || 0; sumScore += uScore;
                     if (u.progress == 100) completedUsers++;
-                    // อัปเดตตรรกะใหม่ให้เข้ากับคะแนนเต็ม 12
                     if (uScore >= 10) { advancedUsers++; advancedCount++; } else if (uScore >= 6) intermediateCount++; else basicCount++;
                     if(u.completed && u.completed !== "") { totalCompletedLessons += u.completed.split(',').filter(x=>x).length; }
                 });
@@ -686,7 +758,6 @@
                 if(total === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-slate-500">ยังไม่มีข้อมูล</td></tr>'; } 
                 else {
                     dbUsers.forEach(u => {
-                        // ปรับสีป้ายคะแนนอิงตามฐาน 12 คะแนน
                         let bColor = u.score >= 10 ? 'bg-emerald-200' : (u.score >= 6 ? 'bg-blue-200' : 'bg-slate-200');
                         tbody.innerHTML += `
                             <tr class="hover:bg-slate-50 transition">
