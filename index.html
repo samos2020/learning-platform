@@ -45,7 +45,7 @@
 
     <div class="w-full pt-24 pb-24">
 
-        <!-- 1. LANDING PAGE (มินิมอล คลีน ไม่มีกล่องแชทจำลอง) -->
+        <!-- 1. LANDING PAGE -->
         <div id="view-landing" class="w-full relative min-h-[calc(100vh-120px)] flex items-center justify-center">
             <div class="max-w-4xl mx-auto px-6 py-16 text-center space-y-8 z-10">
                 <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-sm font-bold shadow-sm">
@@ -252,7 +252,7 @@
             <div id="view-test" class="hidden modern-card p-8 md:p-12 max-w-3xl mx-auto mt-4">
                 <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
                     <span id="test-mode-badge" class="font-bold text-purple-700 bg-purple-50 px-4 py-1 rounded-full text-sm">Pre-test</span>
-                    <span id="q-counter" class="font-bold text-indigo-700 bg-indigo-50 px-4 py-1 rounded-full text-sm">คำถามที่ 1/12</span>
+                    <span id="q-counter" class="font-bold text-indigo-700 bg-indigo-50 px-4 py-1 rounded-full text-sm">คำถามที่ 1/40</span>
                 </div>
                 <h2 id="q-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-8 leading-relaxed">คำถาม...</h2>
                 <div id="options-box" class="space-y-3"></div>
@@ -313,7 +313,7 @@
                 id: 0,
                 badge: "บทนำ",
                 title: "ปฐมนิเทศและคำแนะนำการใช้งานแพลตฟอร์ม",
-                docUrl: "https://drive.google.com/", // ใส่ลิงก์ไฟล์คู่มือ/ประมวลรายวิชาได้เลย
+                docUrl: "https://drive.google.com/",
                 hasQuiz: false,
                 content: `<div class="space-y-6">
                             <p>ยินดีต้อนรับนักศึกษา ป.บัณฑิต ทุกท่านเข้าสู่แพลตฟอร์มการเรียนรู้แบบปรับเหมาะ (EduAdaptive) ครับ รับชมวิดีโอปฐมนิเทศด้านล่างนี้ก่อนเริ่มเรียนได้เลยครับ</p>
@@ -430,7 +430,7 @@
             }
         ];
 
-        // คลังข้อสอบ Pre-test / Post-test (สามารถแทนที่ด้วยข้อสอบจริง 40 ข้อตรงนี้ได้เลย)
+        // คลังข้อสอบ Pre-test / Post-test (40 ข้อ แบ่ง 3 ด้าน: 13 / 13 / 14)
         const questions = [
             // ด้านที่ 1: ความรู้พื้นฐานเกี่ยวกับปัญญาประดิษฐ์ (ข้อ 1–13)
             { q: "1. ข้อใดอธิบายความหมายของปัญญาประดิษฐ์ (AI) ได้ถูกต้องที่สุด", options: ["ก. ระบบที่จัดเก็บและค้นหาข้อมูลโดยอัตโนมัติ", "ข. ระบบที่สามารถเลียนแบบความสามารถทางสติปัญญาของมนุษย์", "ค. ระบบที่ทำงานตามคำสั่งที่กำหนดไว้ล่วงหน้าเท่านั้น", "ง. ระบบที่เชื่อมโยงข้อมูลผ่านเครือข่ายอินเทอร์เน็ต"], correct: 1, domain: "basic" },
@@ -483,7 +483,7 @@
         let completedLessons = new Set();
         let quizScores = { 1: null, 2: null, 3: null, 4: null, 5: null };
         let currentLessonId = 0;
-        let testMode = "pre"; // 'pre' หรือ 'post'
+        let testMode = "pre";
         let curQ = 0, userAnswers = {};
         window.userScore = 0; window.userLevel = "-"; window.userPath = "-";
         window.preDomains = null; window.postScore = null; window.postDomains = null;
@@ -539,7 +539,6 @@
             const savedComp = localStorage.getItem('adaptive_completed_' + id);
             if (savedComp) { JSON.parse(savedComp).forEach(val => completedLessons.add(val)); }
 
-            // ปุ่มบน Dashboard: Pre-test / ดูผล + Post-test (ปลดล็อกเสมอ)
             const btnArea = document.getElementById('dashboard-action-btn');
             let html = "";
             if (window.userLevel !== "-") {
@@ -583,14 +582,13 @@
                     borderWidth: 2
                 });
             }
-            const maxDomainScore = Math.ceil(questions.length / 3);
             resultRadarChart = new Chart(ctx, {
                 type: 'radar',
                 data: { labels: ['พื้นฐาน', 'การประยุกต์ใช้', 'สร้างสรรค์'], datasets: datasets },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: { r: { suggestedMin: 0, suggestedMax: maxDomainScore, ticks: { stepSize: 1, display: false } } },
+                    scales: { r: { min: 0, max: 14, ticks: { stepSize: 2, display: false } } },
                     plugins: { legend: { position: 'bottom' } }
                 }
             });
@@ -722,12 +720,10 @@
             document.getElementById('lesson-title').innerText = lesson.title;
             document.getElementById('lesson-content').innerHTML = lesson.content;
 
-            // ปุ่มเอกสารประกอบ
             const docBtn = document.getElementById('lesson-doc-btn');
             if (lesson.docUrl) { docBtn.href = lesson.docUrl; docBtn.classList.remove('hidden'); }
             else { docBtn.classList.add('hidden'); }
 
-            // โซนควิช vs ปุ่มจบบทเรียน
             const quizSec = document.getElementById('lesson-quiz-section');
             const compSec = document.getElementById('lesson-complete-section');
 
@@ -880,16 +876,33 @@
         function prevQ() { if (curQ > 0) { curQ--; renderQuestion(); } }
 
         function calculateResult() {
-            let score = 0; let scores = { basic: 0, usage: 0, creative: 0 };
-            questions.forEach((q, i) => { if (userAnswers[i] === q.correct) { score++; scores[q.domain]++; } });
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < questions.length) {
+                const unanswered = questions.length - answeredCount;
+                if (!confirm(`คุณยังไม่ได้ตอบคำถามอีก ${unanswered} ข้อ ต้องการส่งคำตอบเลยหรือไม่?`)) return;
+            }
+
+            let score = 0;
+            let scores = { basic: 0, usage: 0, creative: 0 };
+            let totals = { basic: 0, usage: 0, creative: 0 };
+            questions.forEach((q, i) => {
+                totals[q.domain]++;
+                if (userAnswers[i] === q.correct) { score++; scores[q.domain]++; }
+            });
             const radarArr = [scores.basic, scores.usage, scores.creative];
 
             if (testMode === 'pre') {
                 const pct = (score / questions.length) * 100;
                 let level = pct >= 80 ? "ระดับสูง" : (pct >= 50 ? "ระดับปานกลาง" : "ระดับพื้นฐาน");
+
+                const domainPct = {
+                    basic: scores.basic / totals.basic,
+                    usage: scores.usage / totals.usage,
+                    creative: scores.creative / totals.creative
+                };
                 let lowest = "basic";
-                if (scores.usage < scores[lowest]) lowest = "usage";
-                if (scores.creative < scores[lowest]) lowest = "creative";
+                if (domainPct.usage < domainPct[lowest]) lowest = "usage";
+                if (domainPct.creative < domainPct[lowest]) lowest = "creative";
 
                 let pathDesc = "", target = "lesson-1";
                 if (score === questions.length) {
@@ -972,7 +985,7 @@
             chatMessages.innerHTML += `<div id="${loadingId}" class="bg-slate-100 text-slate-500 p-3 rounded-2xl self-start text-sm animate-pulse">กำลังคิด...</div>`;
             chatMessages.scrollTop = chatMessages.scrollHeight;
             try {
-                const response = await fetch(GOOGLE_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'ask_gemini', prompt: message }) });
+                const response = await fetch(GOOGLE_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ask_gemini', prompt: message }) });
                 const data = await response.json();
                 document.getElementById(loadingId).remove();
                 chatMessages.innerHTML += `<div class="${data.status === 'success' ? 'bg-white text-slate-700 border-slate-100' : 'bg-rose-50 text-rose-700 border-rose-200'} p-3 rounded-2xl rounded-tl-none border self-start text-sm max-w-[85%] break-words shadow-sm">${data.reply || 'ระบบขัดข้อง'}</div>`;
