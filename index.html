@@ -315,13 +315,18 @@
                 title: "ปฐมนิเทศและคำแนะนำการใช้งานแพลตฟอร์ม",
                 docUrl: "https://drive.google.com/", // ใส่ลิงก์ไฟล์คู่มือ/ประมวลรายวิชาได้เลย
                 hasQuiz: false,
-                content: `<p>ยินดีต้อนรับนักศึกษา ป.บัณฑิต ทุกท่านเข้าสู่แพลตฟอร์มการเรียนรู้แบบปรับเหมาะ (EduAdaptive) ครับ ในบทนำนี้ขอแนะนำขั้นตอนการเรียน:</p>
-                          <ul class="list-disc pl-6 space-y-2 mt-3">
-                            <li>ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อประเมินทักษะทั้ง 3 ด้าน</li>
-                            <li>ศึกษาเนื้อหาและดาวน์โหลดเอกสารประกอบในแต่ละบทเรียน</li>
-                            <li>ทำควิชท้ายบทละ 5 ข้อเพื่อสะสมคะแนนและบันทึกความคืบหน้า</li>
-                            <li>ทำแบบทดสอบหลังเรียน (Post-test) เพื่อเปรียบเทียบพัฒนาการ</li>
-                          </ul>`
+                content: `<div class="space-y-6">
+                            <p>ยินดีต้อนรับนักศึกษา ป.บัณฑิต ทุกท่านเข้าสู่แพลตฟอร์มการเรียนรู้แบบปรับเหมาะ (EduAdaptive) ครับ รับชมวิดีโอปฐมนิเทศด้านล่างนี้ก่อนเริ่มเรียนได้เลยครับ</p>
+                            <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
+                                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/dQj1qSZDNIw" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                            <ul class="list-disc pl-6 space-y-2 mt-3">
+                                <li>ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อประเมินทักษะทั้ง 3 ด้าน</li>
+                                <li>ศึกษาเนื้อหาและดาวน์โหลดเอกสารประกอบในแต่ละบทเรียน</li>
+                                <li>ทำควิชท้ายบทละ 5 ข้อเพื่อสะสมคะแนนและบันทึกความคืบหน้า</li>
+                                <li>ทำแบบทดสอบหลังเรียน (Post-test) เพื่อเปรียบเทียบพัฒนาการ</li>
+                            </ul>
+                          </div>`
             },
             {
                 id: 1,
@@ -329,7 +334,12 @@
                 title: "แนวคิดพื้นฐานและปัญญาประดิษฐ์ (AI Literacy)",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
-                content: `<div class="space-y-6"><p>ทำความเข้าใจแนวคิดพื้นฐานเกี่ยวกับปัญญาประดิษฐ์ (AI) ผ่านวิดีโอด้านล่างนี้ครับ</p><div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;"><iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/Z55vxrVi-9c" frameborder="0" allowfullscreen></iframe></div></div>`,
+                content: `<div class="space-y-6">
+                            <p>ทำความเข้าใจแนวคิดพื้นฐานเกี่ยวกับปัญญาประดิษฐ์ (AI) ผ่านวิดีโอด้านล่างนี้ครับ</p>
+                            <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
+                                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/0CEaFY1H8q8" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                          </div>`,
                 quiz: [
                     { q: "1. Generative AI แตกต่างจาก AI ทั่วไปอย่างไร?", options: ["ก. สร้างเนื้อหาใหม่ได้", "ข. คำนวณเลขได้อย่างเดียว", "ค. ใช้ได้เฉพาะออฟไลน์", "ง. ไม่ต้องใช้ข้อมูลฝึกฝน"], correct: 0 },
                     { q: "2. ข้อใดคือประเด็นจริยธรรมสำคัญในการใช้ AI?", options: ["ก. ความเร็วเน็ต", "ข. ลิขสิทธิ์และความโปร่งใส", "ค. สีของหน้าจอ", "ง. ขนาดไฟล์"], correct: 1 },
@@ -344,7 +354,12 @@
                 title: "ศิลปะการสั่งงาน AI (Prompt Engineering)",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
-                content: `<p>เนื้อหาบทที่ 2: หลักการเขียน Prompt ที่ชัดเจน (Role, Task, Context, Format)</p>`,
+                content: `<div class="space-y-6">
+                            <p>เนื้อหาบทที่ 2: หลักการเขียน Prompt ที่ชัดเจน (Role, Task, Context, Format)</p>
+                            <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
+                                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/2pZZMRL3jis" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                          </div>`,
                 quiz: [
                     { q: "1. องค์ประกอบสำคัญของ Prompt ที่ดีคือข้อใด?", options: ["ก. สั้นที่สุด", "ข. ระบุบทบาท บริบท และรูปแบบผลลัพธ์", "ค. ใช้ภาษาอังกฤษเท่านั้น", "ง. พิมพ์ซ้ำหลายรอบ"], correct: 1 },
                     { q: "2. การกำหนด 'Role' ให้ AI ช่วยเรื่องใด?", options: ["ก. ลดค่าไฟ", "ข. ให้ AI ตอบด้วยมุมมองผู้เชี่ยวชาญเฉพาะด้าน", "ค. ทำให้ตอบช้าลง", "ง. เปลี่ยนสีข้อความ"], correct: 1 },
@@ -359,7 +374,12 @@
                 title: "การประยุกต์ใช้ Generative AI ผลิตสื่อมัลติมีเดีย",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
-                content: `<p>เนื้อหาบทที่ 3: การสร้างภาพ เสียง และวิดีโอด้วยเครื่องมือ Generative AI</p>`,
+                content: `<div class="space-y-6">
+                            <p>เนื้อหาบทที่ 3: การสร้างภาพ เสียง และวิดีโอด้วยเครื่องมือ Generative AI</p>
+                            <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
+                                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/mb2s4TJ2tUA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                          </div>`,
                 quiz: [
                     { q: "1. เครื่องมือใดเน้นการสร้างภาพกราฟิก?", options: ["ก. Midjourney", "ข. Excel", "ค. Notepad", "ง. WinRAR"], correct: 0 },
                     { q: "2. สัดส่วนภาพ 9:16 เหมาะกับสื่อใด?", options: ["ก. ปก Facebook", "ข. วิดีโอแนวตั้ง / Story", "ค. สไลด์นำเสนอ", "ง. ป้ายบิลบอร์ด"], correct: 1 },
@@ -374,7 +394,12 @@
                 title: "การออกแบบกิจกรรมการเรียนรู้แบบปรับเหมาะ",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
-                content: `<p>เนื้อหาบทที่ 4: แนวคิด Adaptive Learning และการออกแบบสื่อให้เหมาะกับผู้เรียนแต่ละกลุ่ม</p>`,
+                content: `<div class="space-y-6">
+                            <p>เนื้อหาบทที่ 4: แนวคิด Adaptive Learning และการออกแบบสื่อให้เหมาะกับผู้เรียนแต่ละกลุ่ม</p>
+                            <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
+                                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/M_nqC3_7lO4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                          </div>`,
                 quiz: [
                     { q: "1. หัวใจของ Adaptive Learning คืออะไร?", options: ["ก. สอนเหมือนกันทุกคน", "ข. ปรับเส้นทางการเรียนตามระดับผู้เรียน", "ค. ไม่ต้องมีผู้สอน", "ง. ใช้ข้อสอบอย่างเดียว"], correct: 1 },
                     { q: "2. Pre-test มีบทบาทสำคัญอย่างไรในระบบปรับเหมาะ?", options: ["ก. ตัดเกรดทันที", "ข. วินิจฉัยจุดแข็ง-จุดอ่อนก่อนเรียน", "ค. ทำให้เสียเวลา", "ง. ใช้แทนการสอน"], correct: 1 },
@@ -389,7 +414,12 @@
                 title: "การสร้างสรรค์โครงงานนวัตกรรมดิจิทัล",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
-                content: `<p>เนื้อหาบทที่ 5: การบูรณาการ AI หลายเครื่องมือเพื่อสร้างสรรค์โครงงานนวัตกรรมสื่อการสอน</p>`,
+                content: `<div class="space-y-6">
+                            <p>เนื้อหาบทที่ 5: การบูรณาการ AI หลายเครื่องมือเพื่อสร้างสรรค์โครงงานนวัตกรรมสื่อการสอน</p>
+                            <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
+                                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/aAcjhvhwhpA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                          </div>`,
                 quiz: [
                     { q: "1. การบูรณาการ AI ในโครงงานคือข้อใด?", options: ["ก. ใช้เครื่องมือเดียวทั้งงาน", "ข. ผสาน AI ข้อความ ภาพ เสียง อย่างเป็นระบบ", "ค. คัดลอกงานผู้อื่น", "ง. ไม่ใช้เครื่องมือใดเลย"], correct: 1 },
                     { q: "2. Storyboard มีประโยชน์อย่างไรก่อนผลิตวิดีโอ?", options: ["ก. วางแผนมุมกล้องและลำดับภาพล่วงหน้า", "ข. ใช้แทนการตัดต่อ", "ค. เพิ่มต้นทุน", "ง. ไม่จำเป็น"], correct: 0 },
