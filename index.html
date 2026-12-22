@@ -29,16 +29,19 @@
 
     <!-- Navbar -->
     <nav class="fixed w-full z-40 bg-white/75 backdrop-blur-md border-b border-slate-200 top-0">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-3 cursor-pointer group" onclick="switchView('landing')">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center gap-4">
+            <div class="flex items-center gap-3 cursor-pointer group shrink-0" onclick="switchView(currentUserId ? 'dashboard' : 'landing')">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-white font-black text-lg shadow-lg group-hover:scale-105 transition-all">AI</div>
                 <span class="font-black text-slate-800 text-2xl tracking-wide uppercase">Edu<span class="text-indigo-600">Adaptive</span></span>
             </div>
-            <div id="nav-menu" class="hidden md:flex items-center gap-4">
-                <button onclick="checkAdminPassword()" class="px-5 py-2 text-sm font-bold modern-btn-outline flex items-center gap-2">🛡️ แอดมิน</button>
-                <div class="w-px h-6 bg-slate-300 mx-1"></div>
-                <button onclick="switchView('dashboard')" class="px-5 py-2 text-sm font-bold text-slate-700 hover:text-indigo-600 transition">📊 แดชบอร์ด/หน้าหลัก</button>
-                <button onclick="handleLogout()" class="px-5 py-2 text-sm font-bold text-rose-500 border-2 border-rose-100 rounded-full hover:bg-rose-50 transition">ออกจากระบบ</button>
+            <div id="nav-menu" class="hidden items-center gap-3 flex-wrap justify-end">
+                <span id="nav-user-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-sm font-bold">
+                    👤 <span id="nav-user-name">ผู้ใช้งาน</span>
+                </span>
+                <button onclick="checkAdminPassword()" class="px-4 py-2 text-sm font-bold modern-btn-outline flex items-center gap-1.5">🛡️ แอดมิน</button>
+                <div class="hidden sm:block w-px h-6 bg-slate-300 mx-0.5"></div>
+                <button onclick="switchView('dashboard')" class="px-4 py-2 text-sm font-bold text-slate-700 hover:text-indigo-600 transition">📊 แดชบอร์ด/หน้าหลัก</button>
+                <button onclick="handleLogout()" class="px-4 py-2 text-sm font-bold text-rose-500 border-2 border-rose-100 rounded-full hover:bg-rose-50 transition">ออกจากระบบ</button>
             </div>
         </div>
     </nav>
@@ -126,7 +129,7 @@
                 </div>
                 <div class="flex gap-2">
                     <button onclick="updateAdminDashboard()" class="px-5 py-2 modern-btn font-bold text-sm">🔄 โหลดข้อมูลใหม่</button>
-                    <button onclick="switchView('dashboard')" class="px-5 py-2 modern-btn-outline font-bold text-sm">กลับหน้าแดชบอร์ด/หน้าหลัก</button>
+                    <button onclick="switchView(currentUserId ? 'dashboard' : 'landing')" class="px-5 py-2 modern-btn-outline font-bold text-sm">กลับหน้าหลัก</button>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -308,7 +311,7 @@
         const SATISFACTION_SURVEY_URL = "https://forms.gle/ใส่ลิงก์แบบสอบถามของอาจารย์";
         let dbUsers = [];
 
-        // โครงสร้างบทเรียน: บทที่ 0 (บทนำ) + บทที่ 1-5 (ใส่ลิงก์เอกสาร docUrl และควิช 5 ข้อได้ตรงนี้)
+        // โครงสร้างบทเรียน: บทที่ 0 (บทนำ) + บทที่ 1-5 (อัปเดตชื่อบทเรียนและควิชจริงครบแล้ว)
         const courseData = [
             {
                 id: 0,
@@ -332,101 +335,101 @@
             {
                 id: 1,
                 badge: "บทที่ 1",
-                title: "แนวคิดพื้นฐานและปัญญาประดิษฐ์ (AI Literacy)",
+                title: "พื้นฐาน AI และการใช้งานอย่างรับผิดชอบ",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
                 content: `<div class="space-y-6">
-                            <p>ทำความเข้าใจแนวคิดพื้นฐานเกี่ยวกับปัญญาประดิษฐ์ (AI) ผ่านวิดีโอด้านล่างนี้ครับ</p>
+                            <p>ทำความเข้าใจพื้นฐานปัญญาประดิษฐ์ (AI) การเขียนคำสั่ง และการใช้งานอย่างรับผิดชอบ ผ่านวิดีโอด้านล่างนี้ครับ</p>
                             <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
                                 <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/0CEaFY1H8q8" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                             </div>
                           </div>`,
                 quiz: [
-                    { q: "1. Generative AI แตกต่างจาก AI ทั่วไปอย่างไร?", options: ["ก. สร้างเนื้อหาใหม่ได้", "ข. คำนวณเลขได้อย่างเดียว", "ค. ใช้ได้เฉพาะออฟไลน์", "ง. ไม่ต้องใช้ข้อมูลฝึกฝน"], correct: 0 },
-                    { q: "2. ข้อใดคือประเด็นจริยธรรมสำคัญในการใช้ AI?", options: ["ก. ความเร็วเน็ต", "ข. ลิขสิทธิ์และความโปร่งใส", "ค. สีของหน้าจอ", "ง. ขนาดไฟล์"], correct: 1 },
-                    { q: "3. LLM ย่อมาจากอะไร?", options: ["ก. Low Level Machine", "ข. Large Language Model", "ค. Light Learning Media", "ง. Linear Logic Mode"], correct: 1 },
-                    { q: "4. ข้อใดคืออาการ 'Hallucination' ของ AI?", options: ["ก. ระบบล่ม", "ข. AI สร้างข้อมูลเท็จอย่างมั่นใจ", "ค. ภาพเบลอ", "ง. โหลดช้า"], correct: 1 },
-                    { q: "5. บทบาทของมนุษย์ในการใช้ AI คือข้อใด?", options: ["ก. ปล่อยให้ AI ทำทั้งหมด", "ข. ตรวจสอบและกลั่นกรองผลลัพธ์", "ค. ห้ามแก้ไขงาน AI", "ง. ใช้แทนการคิดทั้งหมด"], correct: 1 }
+                    { q: "1. ข้อใดอธิบายความสามารถของ Generative AI ได้ถูกต้องที่สุด", options: ["ก. จัดเก็บข้อมูลโดยไม่สามารถประมวลผลได้", "ข. สร้างเนื้อหาใหม่ เช่น ข้อความ รูปภาพ และวิดีโอ ตามคำสั่งของผู้ใช้", "ค. ตรวจสอบข้อเท็จจริงได้อย่างถูกต้องเสมอ", "ง. ทำหน้าที่ตัดสินใจแทนครูได้ทุกสถานการณ์"], correct: 1 },
+                    { q: "2. ข้อใดเป็นการเขียน Prompt สำหรับสร้างใบงานที่เหมาะสมที่สุด", options: ["ก. ช่วยทำใบงานให้หน่อย", "ข. สร้างใบงานอะไรก็ได้ที่น่าสนใจ", "ค. ช่วยสร้างใบงานที่มีเนื้อหาครบถ้วน", "ง. สร้างใบงานเรื่องแผ่นดินไหว สำหรับนักเรียน ม.1 จำนวน 5 ข้อ พร้อมเฉลย"], correct: 3 },
+                    { q: "3. Hallucination ในการใช้งาน AI หมายถึงข้อใด", options: ["ก. การที่ AI สร้างข้อมูลที่ดูน่าเชื่อถือแต่ไม่ตรงกับข้อเท็จจริง", "ข. การที่ AI ใช้เวลาประมวลผลนานเกินไป", "ค. การที่ AI ไม่สามารถสร้างรูปภาพได้", "ง. การที่ AI ไม่ตอบคำถามตามรูปแบบที่กำหนด"], correct: 0 },
+                    { q: "4. หากครูต้องการใช้ AI ช่วยวิเคราะห์ผลการเรียนของนักเรียน ควรปฏิบัติอย่างไร", options: ["ก. ส่งข้อมูลประวัติส่วนตัวของนักเรียนทั้งหมด", "ข. ส่งคะแนนพร้อมชื่อและนามสกุลของนักเรียนทันที", "ค. ใช้เฉพาะข้อมูลที่จำเป็นและตัดข้อมูลที่สามารถระบุตัวบุคคลออก", "ง. ให้ AI ตัดสินผลการเรียนแทนครูทั้งหมด"], correct: 2 },
+                    { q: "5. เมื่อ AI สร้างสื่อการสอนเสร็จแล้ว ครูควรดำเนินการอย่างไรเป็นอันดับแรก", options: ["ก. เผยแพร่สื่อให้ผู้เรียนทันที", "ข. ตรวจสอบความถูกต้องและความเหมาะสมกับผู้เรียน", "ค. เพิ่มภาพและสีสันให้มากที่สุด", "ง. ให้ AI สร้างสื่อใหม่ทั้งหมดอีกครั้ง"], correct: 1 }
                 ]
             },
             {
                 id: 2,
                 badge: "บทที่ 2",
-                title: "ศิลปะการสั่งงาน AI (Prompt Engineering)",
+                title: "AI สำหรับการสร้างสไลด์การสอน",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
                 content: `<div class="space-y-6">
-                            <p>เนื้อหาบทที่ 2: หลักการเขียน Prompt ที่ชัดเจน (Role, Task, Context, Format)</p>
+                            <p>เรียนรู้แนวทางการออกแบบและใช้ AI สร้างสไลด์ประกอบการสอนอย่างมีประสิทธิภาพ ผ่านวิดีโอด้านล่างนี้ครับ</p>
                             <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
                                 <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/2pZZMRL3jis" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                             </div>
                           </div>`,
                 quiz: [
-                    { q: "1. องค์ประกอบสำคัญของ Prompt ที่ดีคือข้อใด?", options: ["ก. สั้นที่สุด", "ข. ระบุบทบาท บริบท และรูปแบบผลลัพธ์", "ค. ใช้ภาษาอังกฤษเท่านั้น", "ง. พิมพ์ซ้ำหลายรอบ"], correct: 1 },
-                    { q: "2. การกำหนด 'Role' ให้ AI ช่วยเรื่องใด?", options: ["ก. ลดค่าไฟ", "ข. ให้ AI ตอบด้วยมุมมองผู้เชี่ยวชาญเฉพาะด้าน", "ค. ทำให้ตอบช้าลง", "ง. เปลี่ยนสีข้อความ"], correct: 1 },
-                    { q: "3. Few-shot Prompting คืออะไร?", options: ["ก. การไม่ให้ตัวอย่าง", "ข. การให้ตัวอย่างผลลัพธ์ประกอบคำสั่ง", "ค. การสั่งงานสั้นๆ", "ง. การลบประวัติแชท"], correct: 1 },
-                    { q: "4. หาก AI ตอบไม่ตรงใจ ควรทำอย่างไร?", options: ["ก. ปิดเว็บทันที", "ข. ปรับแก้คำสั่ง (Refine) เพิ่มเติมบริบท", "ค. สมัครบัญชีใหม่", "ง. เปลี่ยนเครื่องคอมพิวเตอร์"], correct: 1 },
-                    { q: "5. การระบุกลุ่มเป้าหมายใน Prompt มีประโยชน์อย่างไร?", options: ["ก. ปรับระดับภาษาให้เหมาะสม", "ข. ทำให้ระบบแฮงก์", "ค. ไม่มีผลใดๆ", "ง. ลดความถูกต้อง"], correct: 0 }
+                    { q: "1. ก่อนใช้ AI สร้างสไลด์การสอน ครูควรดำเนินการสิ่งใดเป็นอันดับแรก", options: ["ก. เลือกสีและรูปแบบตัวอักษร", "ข. เลือกโปรแกรมสำหรับนำเสนอ", "ค. กำหนดหัวข้อ กลุ่มผู้เรียน และจุดประสงค์การเรียนรู้", "ง. ดาวน์โหลดภาพประกอบจากอินเทอร์เน็ต"], correct: 2 },
+                    { q: "2. หากต้องการนำโครงร่างเนื้อหามาสร้างเป็นชุดสไลด์อย่างรวดเร็ว เครื่องมือใดเหมาะสมที่สุด", options: ["ก. Gamma", "ข. CapCut", "ค. Notepad", "ง. Google Flow"], correct: 0 },
+                    { q: "3. ข้อใดเป็นหลักการออกแบบสไลด์การสอนที่เหมาะสม", options: ["ก. ใส่เนื้อหาทั้งหมดลงในหน้าเดียว", "ข. ใช้ภาพประกอบจำนวนมากโดยไม่คำนึงถึงเนื้อหา", "ค. ใช้ตัวอักษรหลายรูปแบบเพื่อสร้างความน่าสนใจ", "ง. กำหนดหนึ่งประเด็นหลักต่อสไลด์ ใช้ข้อความกระชับและอ่านง่าย"], correct: 3 },
+                    { q: "4. หาก AI สร้างเนื้อหาสไลด์ที่มีข้อความมากเกินไป ครูควรทำอย่างไร", options: ["ก. นำข้อความทั้งหมดไปใช้โดยไม่แก้ไข", "ข. ใช้ Prompt เพิ่มเติมเพื่อย่อเนื้อหาให้เหลือเฉพาะประเด็นสำคัญ", "ค. ลดขนาดตัวอักษรเพื่อให้ใส่ข้อความได้ครบ", "ง. เพิ่มภาพตกแต่งโดยไม่ปรับเนื้อหา"], correct: 1 },
+                    { q: "5. หากต้องการนำสไลด์ที่สร้างด้วย AI ไปแก้ไขเพิ่มเติมใน Microsoft PowerPoint ควรเลือกส่งออกเป็นไฟล์ประเภทใด", options: ["ก. PDF", "ข. MP4", "ค. PPTX", "ง. MP3"], correct: 2 }
                 ]
             },
             {
                 id: 3,
                 badge: "บทที่ 3",
-                title: "การประยุกต์ใช้ Generative AI ผลิตสื่อมัลติมีเดีย",
+                title: "AI สำหรับสร้างวิดีโอเล่าเรื่องเพื่อการเรียนรู้",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
                 content: `<div class="space-y-6">
-                            <p>เนื้อหาบทที่ 3: การสร้างภาพ เสียง และวิดีโอด้วยเครื่องมือ Generative AI</p>
+                            <p>เรียนรู้การวาง Storyboard และใช้เครื่องมือ AI สร้างวิดีโอเล่าเรื่องเพื่อการเรียนรู้ ผ่านวิดีโอด้านล่างนี้ครับ</p>
                             <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
                                 <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/mb2s4TJ2tUA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                             </div>
                           </div>`,
                 quiz: [
-                    { q: "1. เครื่องมือใดเน้นการสร้างภาพกราฟิก?", options: ["ก. Midjourney", "ข. Excel", "ค. Notepad", "ง. WinRAR"], correct: 0 },
-                    { q: "2. สัดส่วนภาพ 9:16 เหมาะกับสื่อใด?", options: ["ก. ปก Facebook", "ข. วิดีโอแนวตั้ง / Story", "ค. สไลด์นำเสนอ", "ง. ป้ายบิลบอร์ด"], correct: 1 },
-                    { q: "3. Text-to-Speech (TTS) คือเทคโนโลยีใด?", options: ["ก. แปลงเสียงเป็นข้อความ", "ข. แปลงข้อความเป็นเสียงพูด", "ค. แปลภาษา", "ง. ตัดต่อวิดีโอ"], correct: 1 },
-                    { q: "4. การระบุสไตล์ภาพ เช่น Watercolor ช่วยเรื่องใด?", options: ["ก. คุมโทนและอารมณ์ภาพ", "ข. เพิ่มขนาดไฟล์", "ค. ลดความคมชัด", "ง. เปลี่ยนภาษา"], correct: 0 },
-                    { q: "5. ขั้นตอนใดควรทำหลังได้ภาพจาก AI?", options: ["ก. นำไปใช้ทันทีโดยไม่ตรวจ", "ข. ตรวจสอบความผิดปกติและปรับแต่งเพิ่มเติม", "ค. ลบทิ้ง", "ง. ส่งพิมพ์ทันที"], correct: 1 }
+                    { q: "1. Image-to-Video หมายถึงการสร้างวิดีโอในลักษณะใด", options: ["ก. การนำภาพต้นแบบมาสร้างเป็นภาพเคลื่อนไหว", "ข. การแปลงเสียงบรรยายเป็นข้อความ", "ค. การสร้างวิดีโอจากข้อความเพียงอย่างเดียว", "ง. การนำวิดีโอมาแปลงเป็นภาพนิ่ง"], correct: 0 },
+                    { q: "2. การสร้าง Storyboard ก่อนผลิตวิดีโอมีประโยชน์อย่างไร", options: ["ก. ช่วยเพิ่มความละเอียดของวิดีโอ", "ข. ช่วยลดขนาดไฟล์วิดีโอ", "ค. ช่วยเปลี่ยนเสียงบรรยายให้เป็นธรรมชาติ", "ง. ช่วยวางแผนลำดับฉาก ภาพ การเคลื่อนไหว และบทพูด"], correct: 3 },
+                    { q: "3. หากต้องการให้ตัวละครในวิดีโอแต่ละฉากมีรูปลักษณ์ใกล้เคียงกัน ควรใช้วิธีใด", options: ["ก. เปลี่ยนรูปแบบภาพในทุกฉาก", "ข. ใช้ภาพตัวละครต้นแบบเป็นภาพอ้างอิงในการสร้างฉากต่าง ๆ", "ค. สร้างตัวละครใหม่ทุกครั้ง", "ง. ใช้คำสั่งสั้น ๆ โดยไม่ระบุลักษณะตัวละคร"], correct: 1 },
+                    { q: "4. ในการเขียน Video Prompt องค์ประกอบใดใช้กำหนดท่าทางและการเคลื่อนไหวของตัวละคร", options: ["ก. Subject", "ข. Dialogue", "ค. Action", "ง. Audio"], correct: 2 },
+                    { q: "5. หลังจากสร้างคลิปวิดีโอแต่ละฉากด้วย AI เรียบร้อยแล้ว ควรดำเนินการอย่างไร", options: ["ก. นำคลิปมาตัดต่อเรียงตาม Storyboard และตรวจสอบความต่อเนื่องของภาพและเสียง", "ข. เผยแพร่คลิปแต่ละฉากทันทีโดยไม่ต้องตรวจสอบ", "ค. สร้างตัวละครใหม่เพื่อเพิ่มความหลากหลาย", "ง. เพิ่มเอฟเฟกต์ให้มากที่สุดโดยไม่คำนึงถึงเนื้อหา"], correct: 0 }
                 ]
             },
             {
                 id: 4,
                 badge: "บทที่ 4",
-                title: "การออกแบบกิจกรรมการเรียนรู้แบบปรับเหมาะ",
+                title: "AI สำหรับสร้าง Quiz Game เพื่อการเรียนรู้ในชั้นเรียน",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
                 content: `<div class="space-y-6">
-                            <p>เนื้อหาบทที่ 4: แนวคิด Adaptive Learning และการออกแบบสื่อให้เหมาะกับผู้เรียนแต่ละกลุ่ม</p>
+                            <p>เรียนรู้การออกแบบและสร้างเกมตอบคำถาม (Quiz Game) ด้วย AI เพื่อตรวจสอบความเข้าใจในชั้นเรียน ผ่านวิดีโอด้านล่างนี้ครับ</p>
                             <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
                                 <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/M_nqC3_7lO4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                             </div>
                           </div>`,
                 quiz: [
-                    { q: "1. หัวใจของ Adaptive Learning คืออะไร?", options: ["ก. สอนเหมือนกันทุกคน", "ข. ปรับเส้นทางการเรียนตามระดับผู้เรียน", "ค. ไม่ต้องมีผู้สอน", "ง. ใช้ข้อสอบอย่างเดียว"], correct: 1 },
-                    { q: "2. Pre-test มีบทบาทสำคัญอย่างไรในระบบปรับเหมาะ?", options: ["ก. ตัดเกรดทันที", "ข. วินิจฉัยจุดแข็ง-จุดอ่อนก่อนเรียน", "ค. ทำให้เสียเวลา", "ง. ใช้แทนการสอน"], correct: 1 },
-                    { q: "3. กราฟ Radar Chart ช่วยผู้เรียนเรื่องใด?", options: ["ก. เห็นสมดุลทักษะหลายด้านพร้อมกัน", "ข. นับจำนวนหน้าหนังสือ", "ค. ดูเวลาเข้าเรียน", "ง. คำนวณเกรดเฉลี่ย"], correct: 0 },
-                    { q: "4. Feedback ที่ดีควรมีลักษณะอย่างไร?", options: ["ก. บอกแค่ผ่านหรือไม่ผ่าน", "ข. เฉพาะเจาะจงและแนะนำแนวทางพัฒนา", "ค. ยาวหลายหน้า", "ง. ไม่ต้องบอกผล"], correct: 1 },
-                    { q: "5. AI ช่วยผู้สอนในระบบปรับเหมาะได้อย่างไร?", options: ["ก. วิเคราะห์ข้อมูลและเป็นผู้ช่วยตอบคำถาม 24 ชม.", "ข. แทนที่ผู้สอน 100%", "ค. ไม่สามารถช่วยได้", "ง. ใช้ได้เฉพาะวิชาคอมพิวเตอร์"], correct: 0 }
+                    { q: "1. ข้อใดเป็นองค์ประกอบสำคัญของ Quiz Game เพื่อการเรียนรู้", options: ["ก. ภาพเคลื่อนไหวและเสียงดนตรีจำนวนมาก", "ข. ระบบแข่งขันที่เน้นความเร็วเพียงอย่างเดียว", "ค. คำถามที่มีระดับความยากสูงทุกข้อ", "ง. คำถามที่ชัดเจน เฉลยถูกต้อง ระบบคะแนน และ Feedback"], correct: 3 },
+                    { q: "2. การให้ Feedback หลังจากผู้เรียนตอบคำถามใน Quiz Game มีจุดประสงค์สำคัญอย่างไร", options: ["ก. เพิ่มระยะเวลาในการเล่นเกม", "ข. ช่วยให้ผู้เรียนเข้าใจเหตุผลของคำตอบและเรียนรู้จากข้อผิดพลาด", "ค. เพิ่มคะแนนให้ผู้เรียนทุกคน", "ง. ทำให้เกมมีรูปแบบที่สวยงามมากขึ้น"], correct: 1 },
+                    { q: "3. หากต้องการบันทึกโค้ด Quiz Game เพื่อเปิดเล่นผ่านเว็บเบราว์เซอร์ ควรบันทึกเป็นไฟล์ประเภทใด", options: ["ก. .docx", "ข. .pptx", "ค. .html", "ง. .mp4"], correct: 2 },
+                    { q: "4. หากพบว่าระบบคะแนนใน Quiz Game ทำงานผิดพลาด ควรดำเนินการอย่างไร", options: ["ก. ระบุปัญหาที่พบให้ AI ช่วยแก้ไข แล้วทดลองเล่นอีกครั้ง", "ข. เพิ่มจำนวนคำถามเพื่อชดเชยคะแนน", "ค. เปลี่ยนสีและรูปแบบของหน้าเกม", "ง. นำเกมไปใช้ก่อนแล้วจึงแก้ไขภายหลัง"], correct: 0 },
+                    { q: "5. การนำ Quiz Game มาใช้ระหว่างเรียนมีประโยชน์สำคัญในด้านใด", options: ["ก. ใช้แทนการอธิบายเนื้อหาของครูทั้งหมด", "ข. ใช้จัดอันดับความสามารถของนักเรียนเป็นหลัก", "ค. ใช้เพิ่มระยะเวลาในการจัดการเรียนรู้", "ง. ใช้ตรวจสอบความเข้าใจและค้นหาประเด็นที่ผู้เรียนยังสับสน"], correct: 3 }
                 ]
             },
             {
                 id: 5,
                 badge: "บทที่ 5",
-                title: "การสร้างสรรค์โครงงานนวัตกรรมดิจิทัล",
+                title: "การบูรณาการ AI เพื่อการจัดการเรียนรู้",
                 docUrl: "https://drive.google.com/",
                 hasQuiz: true,
                 content: `<div class="space-y-6">
-                            <p>เนื้อหาบทที่ 5: การบูรณาการ AI หลายเครื่องมือเพื่อสร้างสรรค์โครงงานนวัตกรรมสื่อการสอน</p>
+                            <p>เรียนรู้แนวทางการบูรณาการสื่อและเครื่องมือ AI หลากหลายรูปแบบในการจัดการเรียนรู้อย่างครบวงจร ผ่านวิดีโอด้านล่างนี้ครับ</p>
                             <div class="relative w-full overflow-hidden rounded-2xl shadow-lg border border-slate-200" style="padding-top: 56.25%;">
                                 <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/aAcjhvhwhpA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                             </div>
                           </div>`,
                 quiz: [
-                    { q: "1. การบูรณาการ AI ในโครงงานคือข้อใด?", options: ["ก. ใช้เครื่องมือเดียวทั้งงาน", "ข. ผสาน AI ข้อความ ภาพ เสียง อย่างเป็นระบบ", "ค. คัดลอกงานผู้อื่น", "ง. ไม่ใช้เครื่องมือใดเลย"], correct: 1 },
-                    { q: "2. Storyboard มีประโยชน์อย่างไรก่อนผลิตวิดีโอ?", options: ["ก. วางแผนมุมกล้องและลำดับภาพล่วงหน้า", "ข. ใช้แทนการตัดต่อ", "ค. เพิ่มต้นทุน", "ง. ไม่จำเป็น"], correct: 0 },
-                    { q: "3. การประเมินคุณภาพสื่อนวัตกรรมควรดูจากอะไร?", options: ["ก. ความสวยงามอย่างเดียว", "ข. ความสอดคล้องกับวัตถุประสงค์และผลลัพธ์ผู้เรียน", "ค. จำนวนเครื่องมือที่ใช้", "ง. ความยาวของสื่อ"], correct: 1 },
-                    { q: "4. แนวคิด Human-in-the-Loop หมายถึงอะไร?", options: ["ก. มนุษย์มีส่วนร่วมควบคุมและตัดสินใจในกระบวนการ AI", "ข. AI ทำงานเองทั้งหมด", "ค. ห้ามมนุษย์ยุ่งเกี่ยว", "ง. ระบบอัตโนมัติสมบูรณ์"], correct: 0 },
-                    { q: "5. ขั้นตอนสุดท้ายของการพัฒนาโครงงานคือข้อใด?", options: ["ก. เริ่มคิดหัวข้อ", "ข. นำเสนอ รับฟังข้อเสนอแนะ และปรับปรุง", "ค. ลบไฟล์ต้นฉบับ", "ง. หยุดพัฒนา"], correct: 1 }
+                    { q: "1. หากครูต้องการกระตุ้นความสนใจและสร้างสถานการณ์ก่อนเข้าสู่บทเรียน ควรเลือกใช้สื่อใด", options: ["ก. แบบบันทึกคะแนน", "ข. วิดีโอเล่าเรื่อง", "ค. ตารางสรุปผลการเรียน", "ง. แบบประเมินหลังเรียน"], correct: 1 },
+                    { q: "2. ข้อใดเป็นตัวอย่างการบูรณาการสื่อ AI ในการจัดการเรียนรู้ที่เหมาะสมที่สุด", options: ["ก. ใช้ Quiz Game ตลอดคาบเรียนโดยไม่อธิบายเนื้อหา", "ข. เปิดวิดีโอให้ผู้เรียนชมตลอดคาบเรียน", "ค. ใช้วิดีโอกระตุ้นความสนใจ ใช้สไลด์อธิบาย และใช้ Quiz Game ตรวจสอบความเข้าใจ", "ง. ใช้สไลด์ที่มีเนื้อหาจำนวนมากโดยไม่มีกิจกรรมเพิ่มเติม"], correct: 2 },
+                    { q: "3. หากนักเรียนบางคนยังไม่เข้าใจเนื้อหา ครูควรใช้ AI ช่วยเหลืออย่างไร", options: ["ก. สร้างคำใบ้ ตัวอย่างเพิ่มเติม และคำถามที่เข้าใจง่ายขึ้น", "ข. เพิ่มระดับความยากของกิจกรรมทันที", "ค. ให้ AI ตอบคำถามแทนนักเรียนทั้งหมด", "ง. ให้ผู้เรียนข้ามเนื้อหาที่ไม่เข้าใจไป"], correct: 0 },
+                    { q: "4. หากพบว่าผู้เรียนส่วนใหญ่ตอบคำถามใน Quiz Game ผิดในประเด็นเดียวกัน ครูควรทำอย่างไร", options: ["ก. เพิ่มจำนวนข้อสอบให้มากขึ้น", "ข. ตัดคำถามข้อนั้นออกจากเกมทันที", "ค. ให้ผู้เรียนแข่งขันกันตอบคำถามใหม่", "ง. นำผลที่ได้มาวิเคราะห์และอธิบายเนื้อหาที่ผู้เรียนยังไม่เข้าใจเพิ่มเติม"], correct: 3 },
+                    { q: "5. หลักการสำคัญที่สุดของการบูรณาการ AI เพื่อการจัดการเรียนรู้คือข้อใด", options: ["ก. เลือกใช้เครื่องมือ AI ที่ทันสมัยที่สุด", "ข. เลือกใช้ AI ให้สอดคล้องกับจุดประสงค์และความต้องการของผู้เรียน", "ค. ใช้ AI สร้างสื่อให้ครบทุกประเภทในทุกคาบเรียน", "ง. ให้ AI รับผิดชอบกระบวนการจัดการเรียนรู้ทั้งหมด"], correct: 1 }
                 ]
             }
         ];
@@ -493,15 +496,23 @@
         Chart.defaults.font.family = "'Kanit', sans-serif";
         Chart.defaults.color = '#475569';
 
+        function updateUserNameDisplay() {
+            const navUserName = document.getElementById('nav-user-name');
+            if (navUserName) navUserName.innerText = currentUserName || "ผู้ใช้งาน";
+            const dashId = document.getElementById('display-student-id');
+            const dashName = document.getElementById('display-student-name');
+            if (dashId) dashId.innerText = currentUserId;
+            if (dashName) dashName.innerText = currentUserName || "ผู้ใช้งาน";
+        }
+
         async function initApp() {
             renderCourseList();
             const savedId = localStorage.getItem("adaptive_id");
             if (savedId) {
                 currentUserId = savedId;
-                currentUserName = localStorage.getItem("adaptive_name");
+                currentUserName = localStorage.getItem("adaptive_name") || savedId;
                 restoreUserDataFromLocal(currentUserId);
-                document.getElementById('display-student-id').innerText = currentUserId;
-                document.getElementById('display-student-name').innerText = currentUserName;
+                updateUserNameDisplay();
                 switchView('dashboard');
                 fetchUsersDB();
             } else {
@@ -670,22 +681,37 @@
                 localStorage.setItem("adaptive_completed_" + currentUserId, JSON.stringify(compArr));
 
                 restoreUserDataFromLocal(currentUserId);
+                updateUserNameDisplay();
                 fetch(GOOGLE_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: 'record_login', id: currentUserId }) });
-                document.getElementById('display-student-id').innerText = currentUserId;
-                document.getElementById('display-student-name').innerText = currentUserName;
                 switchView('dashboard');
             } else { alert("ข้อมูลไม่ถูกต้องครับ"); }
             btn.innerText = "เข้าสู่ระบบ"; btn.disabled = false;
         }
 
-        function handleLogout() { localStorage.clear(); currentUserId = ""; currentUserName = ""; switchView('landing'); }
+        function handleLogout() {
+            localStorage.clear();
+            currentUserId = "";
+            currentUserName = "";
+            updateUserNameDisplay();
+            switchView('landing');
+        }
 
         function switchView(viewName) {
             ['landing', 'auth', 'dashboard', 'admin-dashboard', 'test', 'result', 'lesson-template'].forEach(v => {
                 document.getElementById('view-' + v)?.classList.add('hidden');
             });
+
+            // แสดงแถบเมนูบนเฉพาะเมื่อล็อกอินแล้ว และไม่ได้อยู่หน้า landing / auth
             const nav = document.getElementById('nav-menu');
-            if (viewName === 'landing' || viewName === 'auth') nav.classList.add('hidden'); else nav.classList.remove('hidden');
+            const shouldShowNav = Boolean(currentUserId) && viewName !== 'landing' && viewName !== 'auth';
+            if (shouldShowNav) {
+                nav.classList.remove('hidden');
+                nav.classList.add('flex');
+                updateUserNameDisplay();
+            } else {
+                nav.classList.add('hidden');
+                nav.classList.remove('flex');
+            }
 
             if (viewName === 'admin-dashboard') { document.getElementById('view-admin-dashboard').classList.remove('hidden'); updateAdminDashboard(); }
             else if (viewName.startsWith('lesson-')) { openLesson(parseInt(viewName.split('-')[1])); }
@@ -914,10 +940,10 @@
                     pathDesc = "[จุดอ่อน: ด้านความรู้พื้นฐาน]<br>แนะนำให้เริ่มปูพื้นฐานที่ <b>บทที่ 1</b> ก่อนครับ";
                     target = "lesson-1";
                 } else if (lowest === "usage") {
-                    pathDesc = "[จุดอ่อน: ด้านการประยุกต์ใช้]<br>แนะนำให้เจาะลึกการเขียน Prompt ที่ <b>บทที่ 2</b> ครับ";
+                    pathDesc = "[จุดอ่อน: ด้านการประยุกต์ใช้]<br>แนะนำให้เจาะลึกการสร้างสไลด์การสอนด้วย AI ที่ <b>บทที่ 2</b> ครับ";
                     target = "lesson-2";
                 } else {
-                    pathDesc = "[จุดอ่อน: ด้านความคิดสร้างสรรค์]<br>แนะนำให้ฝึกบูรณาการสร้างสรรค์ที่ <b>บทที่ 4</b> ครับ";
+                    pathDesc = "[จุดอ่อน: ด้านความคิดสร้างสรรค์]<br>แนะนำให้ฝึกสร้าง Quiz Game เพื่อการเรียนรู้ที่ <b>บทที่ 4</b> ครับ";
                     target = "lesson-4";
                 }
                 window.userScore = score; window.userLevel = level; window.userPath = pathDesc; window.preDomains = radarArr;
