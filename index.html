@@ -311,7 +311,7 @@
         const SATISFACTION_SURVEY_URL = "https://forms.gle/ใส่ลิงก์แบบสอบถามของอาจารย์";
         let dbUsers = [];
 
-        // โครงสร้างบทเรียน: บทที่ 0 (บทนำ) + บทที่ 1-5 (อัปเดตชื่อบทเรียนและควิชจริงครบแล้ว)
+        // โครงสร้างบทเรียน: บทที่ 0 (บทนำ) + บทที่ 1-5
         const courseData = [
             {
                 id: 0,
@@ -325,7 +325,7 @@
                                 <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/dQj1qSZDNIw" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                             </div>
                             <ul class="list-disc pl-6 space-y-2 mt-3">
-                                <li>ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อประเมินทักษะทั้ง 3 ด้าน</li>
+                                <li>ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อประเมินทักษะทั้ง 3 ด้านและปลดล็อกบทเรียน</li>
                                 <li>ศึกษาเนื้อหาและดาวน์โหลดเอกสารประกอบในแต่ละบทเรียน</li>
                                 <li>ทำควิชท้ายบทละ 5 ข้อเพื่อสะสมคะแนนและบันทึกความคืบหน้า</li>
                                 <li>ทำแบบทดสอบหลังเรียน (Post-test) เพื่อเปรียบเทียบพัฒนาการ</li>
@@ -736,12 +736,17 @@
                             </div>
                             <h4 class="font-bold text-slate-800 mt-1.5 text-base">${c.title}</h4>
                         </div>
-                        <button onclick="switchView('lesson-${c.id}')" class="px-5 py-2 modern-btn-outline text-sm font-bold shrink-0">เข้าเรียน</button>
+                        <button id="btn-lesson-${c.id}" onclick="switchView('lesson-${c.id}')" class="px-5 py-2 modern-btn-outline text-sm font-bold shrink-0">เข้าเรียน</button>
                     </div>`;
             });
         }
 
         function openLesson(id) {
+            if (id > 0 && window.userLevel === "-") {
+                alert("🔒 กรุณาทำแบบทดสอบก่อนเรียน (Pre-test) ก่อนเข้าสู่บทเรียนที่ 1–5 ครับ");
+                switchView('dashboard');
+                return;
+            }
             currentLessonId = id;
             const lesson = courseData.find(c => c.id === id);
             document.getElementById('lesson-badge').innerText = lesson.badge;
@@ -820,9 +825,13 @@
             document.getElementById('overall-progress-bar').style.width = percent + '%';
             document.getElementById('overall-progress-text').innerText = percent + '%';
             document.getElementById('overall-progress-count').innerText = `${completedLessons.size}/${courseData.length}`;
+            const hasPreTest = window.userLevel !== "-";
+
             courseData.forEach(c => {
                 const badge = document.getElementById(`badge-list-${c.id}`);
                 const qBadge = document.getElementById(`quiz-badge-${c.id}`);
+                const btn = document.getElementById(`btn-lesson-${c.id}`);
+
                 if (badge) {
                     badge.innerHTML = completedLessons.has(c.id) ? `✓ ${c.badge} (จบแล้ว)` : c.badge;
                     badge.className = completedLessons.has(c.id) ? 'text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full' : 'text-xs font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full';
@@ -830,6 +839,17 @@
                 if (qBadge && c.hasQuiz && quizScores[c.id] !== null && quizScores[c.id] !== undefined) {
                     qBadge.innerText = `ควิช: ${quizScores[c.id]}/5`;
                     qBadge.classList.remove('hidden');
+                }
+                if (btn) {
+                    if (c.id > 0 && !hasPreTest) {
+                        btn.disabled = true;
+                        btn.innerText = "🔒 ทำ Pre-test ก่อน";
+                        btn.className = "px-4 py-2 bg-slate-100 text-slate-400 border border-slate-200 rounded-full text-sm font-bold shrink-0 cursor-not-allowed";
+                    } else {
+                        btn.disabled = false;
+                        btn.innerText = "เข้าเรียน";
+                        btn.className = "px-5 py-2 modern-btn-outline text-sm font-bold shrink-0";
+                    }
                 }
             });
             renderStudentCharts();
