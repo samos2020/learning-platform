@@ -6,20 +6,40 @@
     <title>EduAdaptive - แพลตฟอร์มการเรียนรู้แบบปรับเหมาะด้าน AI</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Kanit', sans-serif; background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
-        .bg-glow-1 { position: fixed; width: 500px; height: 500px; background: radial-gradient(circle, rgba(99,102,241,0.14) 0%, rgba(248,250,252,0) 70%); top: -100px; left: -100px; z-index: -1; border-radius: 50%; }
-        .bg-glow-2 { position: fixed; width: 600px; height: 600px; background: radial-gradient(circle, rgba(236,72,153,0.1) 0%, rgba(248,250,252,0) 70%); bottom: 0; right: -100px; z-index: -1; border-radius: 50%; }
-        .modern-card { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 1.5rem; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08); }
+        @keyframes floatSlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 25px) scale(1.08); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, -20px) scale(1.06); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(40px) scale(0.95); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        .bg-glow-1 { position: fixed; width: 520px; height: 520px; background: radial-gradient(circle, rgba(99,102,241,0.16) 0%, rgba(248,250,252,0) 70%); top: -120px; left: -100px; z-index: -1; border-radius: 50%; animation: floatSlow 12s ease-in-out infinite; }
+        .bg-glow-2 { position: fixed; width: 620px; height: 620px; background: radial-gradient(circle, rgba(236,72,153,0.12) 0%, rgba(248,250,252,0) 70%); bottom: -60px; right: -120px; z-index: -1; border-radius: 50%; animation: floatReverse 15s ease-in-out infinite; }
+        .modern-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 1.5rem; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08); }
         .modern-btn { background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%); color: white; border-radius: 9999px; transition: all 0.25s ease; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); border: none; }
-        .modern-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45); }
+        .modern-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45); }
         .modern-btn:disabled { background: #cbd5e1; box-shadow: none; transform: none; cursor: not-allowed; }
         .modern-btn-outline { background: white; color: #4f46e5; border: 2px solid #e2e8f0; border-radius: 9999px; transition: all 0.25s ease; }
-        .modern-btn-outline:hover { border-color: #4f46e5; background: #f8fafc; }
+        .modern-btn-outline:hover { border-color: #4f46e5; background: #f8fafc; transform: translateY(-1px); }
         .text-gradient { background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .tab-active { border-bottom: 3px solid #4f46e5; color: #4f46e5; font-weight: 700; }
         .tab-inactive { color: #64748b; font-weight: 500; border-bottom: 3px solid transparent; }
+        .progress-shimmer { background: linear-gradient(90deg, #10b981 0%, #34d399 40%, #6ee7b7 50%, #34d399 60%, #10b981 100%); background-size: 200% 100%; animation: shimmer 2.5s linear infinite; }
+        .toast-item { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .typing-cursor { display: inline-block; width: 3px; height: 1em; background-color: #6366f1; margin-left: 4px; vertical-align: middle; animation: pulse 1s infinite; }
     </style>
 </head>
 <body class="min-h-screen relative selection:bg-indigo-500 selection:text-white">
@@ -27,8 +47,11 @@
     <div class="bg-glow-1"></div>
     <div class="bg-glow-2"></div>
 
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-24 right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
     <!-- Navbar -->
-    <nav class="fixed w-full z-40 bg-white/75 backdrop-blur-md border-b border-slate-200 top-0">
+    <nav class="fixed w-full z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 top-0">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3 cursor-pointer group shrink-0" onclick="switchView(currentUserId ? 'dashboard' : 'landing')">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-white font-black text-lg shadow-lg group-hover:scale-105 transition-all">AI</div>
@@ -50,7 +73,7 @@
 
         <!-- 1. LANDING PAGE -->
         <div id="view-landing" class="w-full relative min-h-[calc(100vh-120px)] flex items-center justify-center">
-            <div class="max-w-4xl mx-auto px-6 py-16 text-center space-y-8 z-10">
+            <div class="max-w-4xl mx-auto px-6 py-12 text-center space-y-8 z-10">
                 <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-sm font-bold shadow-sm">
                     <span class="relative flex h-3 w-3">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
@@ -62,9 +85,38 @@
                     ยกระดับการเรียนรู้ด้วย <br>
                     <span class="text-gradient">Adaptive AI</span>
                 </h1>
-                <p class="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
+                <div class="text-xl md:text-2xl font-bold text-indigo-600 min-h-[2.2rem]">
+                    เชี่ยวชาญด้าน <span id="typing-text" class="underline decoration-fuchsia-400 decoration-4 underline-offset-4"></span><span class="typing-cursor"></span>
+                </div>
+                <p class="text-base md:text-lg text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
                     แพลตฟอร์มวิเคราะห์ความรู้พื้นฐานและจัดเส้นทางการเรียนรู้เฉพาะบุคคล เพื่อพัฒนาทักษะการประยุกต์ใช้ปัญญาประดิษฐ์ในการออกแบบสื่อดิจิทัล
                 </p>
+
+                <!-- Feature Pills -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-2 text-left">
+                    <div class="modern-card p-4 flex items-center gap-3 hover:-translate-y-1 transition">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shrink-0">🎯</div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">Adaptive Path</p>
+                            <p class="text-xs text-slate-500">วิเคราะห์จุดอ่อนรายด้าน</p>
+                        </div>
+                    </div>
+                    <div class="modern-card p-4 flex items-center gap-3 hover:-translate-y-1 transition">
+                        <div class="w-10 h-10 rounded-xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center text-xl shrink-0">🤖</div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">AI Coach 24 ชม.</p>
+                            <p class="text-xs text-slate-500">ถาม-ตอบได้ทันทีด้วย Gemini</p>
+                        </div>
+                    </div>
+                    <div class="modern-card p-4 flex items-center gap-3 hover:-translate-y-1 transition">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">🎓</div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">E-Certificate</p>
+                            <p class="text-xs text-slate-500">รับเกียรติบัตรเมื่อเรียนจบ</p>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex flex-col sm:flex-row gap-4 pt-4 justify-center">
                     <button onclick="switchView('auth')" class="px-10 py-4 text-lg font-bold modern-btn flex items-center justify-center gap-2">
                         เข้าสู่ระบบเพื่อเริ่มเรียน 🚀
@@ -127,7 +179,8 @@
                     <h2 class="text-3xl font-black text-slate-900">พื้นที่ผู้ดูแลระบบ (Admin)</h2>
                     <p class="text-slate-500 font-medium mt-1">สรุปข้อมูล Pre-test, ควิชรายบท และ Post-test แบบ Real-time</p>
                 </div>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportAdminCSV()" class="px-5 py-2 bg-emerald-600 text-white rounded-full font-bold text-sm hover:bg-emerald-700 transition shadow">📥 Export CSV (Excel/SPSS)</button>
                     <button onclick="updateAdminDashboard()" class="px-5 py-2 modern-btn font-bold text-sm">🔄 โหลดข้อมูลใหม่</button>
                     <button onclick="switchView(currentUserId ? 'dashboard' : 'landing')" class="px-5 py-2 modern-btn-outline font-bold text-sm">กลับหน้าหลัก</button>
                 </div>
@@ -176,26 +229,34 @@
         <div class="max-w-5xl mx-auto px-6 space-y-8 mt-4">
             <div id="view-dashboard" class="hidden space-y-8">
                 <!-- Header -->
-                <div class="modern-card p-8 md:p-10 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none">
-                    <div class="space-y-4">
-                        <div>
-                            <h2 class="text-3xl md:text-4xl font-black mb-1">สวัสดี, <span id="display-student-name" class="text-amber-300">ผู้ใช้งาน</span>!</h2>
-                            <p class="font-medium text-indigo-100">Username: <span id="display-student-id"></span></p>
+                <div class="modern-card p-8 md:p-10 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none relative overflow-hidden">
+                    <div class="space-y-4 z-10">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <h2 class="text-3xl md:text-4xl font-black">สวัสดี, <span id="display-student-name" class="text-amber-300">ผู้ใช้งาน</span>!</h2>
+                            <span id="student-rank-badge" class="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold border border-white/30">🌱 AI Explorer</span>
                         </div>
+                        <p class="font-medium text-indigo-100">Username: <span id="display-student-id"></span></p>
                         <div class="flex flex-wrap gap-3 pt-2" id="dashboard-action-btn"></div>
                     </div>
-                    <div class="hidden md:block text-7xl transform rotate-12 drop-shadow-2xl">🚀</div>
+                    <div class="hidden md:block text-7xl transform rotate-12 drop-shadow-2xl z-10">🚀</div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="modern-card p-6 md:col-span-1">
-                        <h3 class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-2 mb-6">ความคืบหน้าของคุณ</h3>
-                        <div class="text-center py-4">
-                            <span id="overall-progress-text" class="text-6xl font-black text-gradient">0%</span>
-                            <p class="text-slate-500 font-medium mt-2">เรียนจบ <span id="overall-progress-count" class="font-bold text-slate-700">0/6</span> บทเรียน</p>
+                    <div class="modern-card p-6 md:col-span-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-2 mb-6">ความคืบหน้าของคุณ</h3>
+                            <div class="text-center py-4">
+                                <span id="overall-progress-text" class="text-6xl font-black text-gradient">0%</span>
+                                <p class="text-slate-500 font-medium mt-2">เรียนจบ <span id="overall-progress-count" class="font-bold text-slate-700">0/6</span> บทเรียน</p>
+                            </div>
+                            <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden mt-4">
+                                <div id="overall-progress-bar" class="progress-shimmer h-full transition-all duration-700 rounded-full" style="width: 0%;"></div>
+                            </div>
                         </div>
-                        <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden mt-4">
-                            <div id="overall-progress-bar" class="bg-gradient-to-r from-emerald-400 to-emerald-500 h-full transition-all duration-700" style="width: 0%;"></div>
+                        <div class="mt-6 pt-4 border-t border-slate-100">
+                            <button id="btn-download-cert" onclick="downloadCertificate()" disabled class="w-full py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-slate-100 text-slate-400 cursor-not-allowed">
+                                🎓 รับเกียรติบัตร (เรียนให้ครบ 100%)
+                            </button>
                         </div>
                     </div>
                     <div class="modern-card p-6 md:col-span-2">
@@ -216,7 +277,7 @@
                 </div>
             </div>
 
-            <!-- หน้าบทเรียน (มีปุ่มเอกสาร + ควิช 5 ข้อท้ายบท) -->
+            <!-- หน้าบทเรียน -->
             <div id="view-lesson-template" class="hidden modern-card p-8 md:p-12 space-y-8 mt-4">
                 <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-100 pb-6">
                     <div>
@@ -245,7 +306,7 @@
                     </div>
                 </div>
 
-                <!-- ปุ่มจบบทเรียน (แสดงเฉพาะบทนำที่ไม่มีควิช) -->
+                <!-- ปุ่มจบบทเรียน (แสดงเฉพาะบทนำ) -->
                 <div id="lesson-complete-section" class="hidden pt-8 flex justify-end border-t border-slate-100">
                     <button id="btn-complete-lesson" class="px-8 py-3 modern-btn font-bold text-lg">✓ รับทราบและเริ่มเรียน</button>
                 </div>
@@ -253,9 +314,12 @@
 
             <!-- หน้าข้อสอบ Pre-test / Post-test -->
             <div id="view-test" class="hidden modern-card p-8 md:p-12 max-w-3xl mx-auto mt-4">
-                <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+                <div class="flex justify-between items-center mb-4">
                     <span id="test-mode-badge" class="font-bold text-purple-700 bg-purple-50 px-4 py-1 rounded-full text-sm">Pre-test</span>
                     <span id="q-counter" class="font-bold text-indigo-700 bg-indigo-50 px-4 py-1 rounded-full text-sm">คำถามที่ 1/40</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-6">
+                    <div id="test-progress-bar" class="bg-gradient-to-r from-indigo-500 to-fuchsia-500 h-full transition-all duration-300" style="width: 2.5%;"></div>
                 </div>
                 <h2 id="q-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-8 leading-relaxed">คำถาม...</h2>
                 <div id="options-box" class="space-y-3"></div>
@@ -265,7 +329,7 @@
                 </div>
             </div>
 
-            <!-- หน้าผลลัพธ์ + กราฟใยแมงมุมเปรียบเทียบ Pre vs Post -->
+            <!-- หน้าผลลัพธ์ + กราฟใยแมงมุม -->
             <div id="view-result" class="hidden modern-card p-8 md:p-12 text-center max-w-2xl mx-auto space-y-6 mt-4">
                 <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-4xl text-white shadow-lg">🏆</div>
                 <h2 id="res-title" class="text-3xl font-black text-slate-800">ผลการวิเคราะห์</h2>
@@ -288,15 +352,21 @@
 
     <!-- AI CHAT WIDGET -->
     <div id="ai-chat-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
-        <div id="ai-chat-box" class="hidden w-[340px] sm:w-[380px] modern-card mb-4 flex-col overflow-hidden border border-indigo-100 shadow-2xl">
+        <div id="ai-chat-box" class="hidden w-[340px] sm:w-[390px] modern-card mb-4 flex-col overflow-hidden border border-indigo-100 shadow-2xl">
             <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold p-4 flex justify-between items-center">
                 <span class="flex items-center gap-2"><div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">🤖</div>ผู้ช่วย AI (Gemini)</span>
                 <button onclick="toggleChat()" class="hover:text-amber-300 text-2xl leading-none">×</button>
             </div>
-            <div id="ai-chat-messages" class="p-4 h-[340px] overflow-y-auto flex flex-col gap-3 bg-slate-50/80">
-                <div class="bg-white text-slate-700 p-3 rounded-2xl rounded-tl-none border border-slate-100 self-start text-sm font-medium shadow-sm max-w-[85%]">
-                    สวัสดีครับ! ✨ มีข้อสงสัยเรื่องการใช้ AI หรือบทเรียนตรงไหน พิมพ์ถามผมได้เลยครับ!
+            <div id="ai-chat-messages" class="p-4 h-[310px] overflow-y-auto flex flex-col gap-3 bg-slate-50/80">
+                <div class="bg-white text-slate-700 p-3 rounded-2xl rounded-tl-none border border-slate-100 self-start text-sm font-medium shadow-sm max-w-[88%]">
+                    สวัสดีครับ! ✨ มีข้อสงสัยเรื่องการใช้ AI หรือบทเรียนตรงไหน กดปุ่มลัดด้านล่างหรือพิมพ์ถามผมได้เลยครับ!
                 </div>
+            </div>
+            <!-- Quick Prompts -->
+            <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 flex gap-1.5 overflow-x-auto">
+                <button onclick="sendQuickPrompt('ช่วยสรุปหลักการเขียน Prompt ที่ดีสำหรับครูแบบสั้นๆ')" class="shrink-0 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">💡 เทคนิค Prompt</button>
+                <button onclick="sendQuickPrompt('ยกตัวอย่างการใช้ AI ช่วยออกแบบสื่อการสอนในชั้นเรียน')" class="shrink-0 px-3 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 text-xs font-bold hover:bg-fuchsia-100 transition">🎨 ไอเดียสื่อ AI</button>
+                <button onclick="sendQuickPrompt('ข้อควรระวังด้านจริยธรรมเมื่อครูใช้ AI คืออะไร')" class="shrink-0 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition">🛡️ จริยธรรม AI</button>
             </div>
             <div class="p-3 bg-white border-t border-slate-100 flex gap-2 items-center">
                 <input type="text" id="ai-chat-input" placeholder="พิมพ์คำถามที่นี่..." class="flex-1 px-4 py-2 rounded-full border border-slate-200 focus:outline-none focus:border-indigo-500 bg-slate-50 text-sm" onkeypress="if(event.key === 'Enter') sendChatMessage()">
@@ -310,6 +380,64 @@
         const GOOGLE_API_URL = "https://script.google.com/macros/s/AKfycbxhqjN5zQbJjswoLNjGVp84NzBmTlZnc8IbVUIdIM5t1DBFOCjWqL_PBP0hfrJVTCZnvg/exec";
         const SATISFACTION_SURVEY_URL = "https://forms.gle/wW8Rupd5aHG1w3fw7";
         let dbUsers = [];
+
+        // --- Toast & Confetti Helpers ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-indigo-600 text-white'
+            };
+            const icons = { success: '✅', warning: '🔒', error: '❌', info: '✨' };
+            const toast = document.createElement('div');
+            toast.className = `toast-item pointer-events-auto px-5 py-3.5 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2.5 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${icons[type] || '✨'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(40px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function fireConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 }, colors: ['#4f46e5', '#ec4899', '#10b981', '#f59e0b'] });
+            }
+        }
+
+        // --- Typing Effect on Landing Page ---
+        const typingPhrases = ["การสร้างสไลด์การสอน", "การผลิตวิดีโอเล่าเรื่อง", "การออกแบบ Quiz Game", "การบูรณาการสื่อดิจิทัล"];
+        let tPhraseIdx = 0, tCharIdx = 0, tDeleting = false;
+        function runTypingEffect() {
+            const el = document.getElementById('typing-text');
+            if (!el) return;
+            const current = typingPhrases[tPhraseIdx];
+            if (tDeleting) {
+                el.innerText = current.substring(0, tCharIdx - 1);
+                tCharIdx--;
+                if (tCharIdx === 0) { tDeleting = false; tPhraseIdx = (tPhraseIdx + 1) % typingPhrases.length; }
+                setTimeout(runTypingEffect, 45);
+            } else {
+                el.innerText = current.substring(0, tCharIdx + 1);
+                tCharIdx++;
+                if (tCharIdx === current.length) { tDeleting = true; setTimeout(runTypingEffect, 1800); }
+                else { setTimeout(runTypingEffect, 80); }
+            }
+        }
+
+        // --- Format Markdown for AI Chat ---
+        function formatChatMarkdown(text) {
+            return text
+                .replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">")
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/^\s*[-*]\s+(.*)$/gm, '<div class="pl-3">• $1</div>')
+                .replace(/\n/g, '<br>');
+        }
 
         // โครงสร้างบทเรียน: บทที่ 0 (บทนำ) + บทที่ 1-5
         const courseData = [
@@ -436,7 +564,6 @@
 
         // คลังข้อสอบ Pre-test / Post-test (40 ข้อ แบ่ง 3 ด้าน: 13 / 13 / 14)
         const questions = [
-            // ด้านที่ 1: ความรู้พื้นฐานเกี่ยวกับปัญญาประดิษฐ์ (ข้อ 1–13)
             { q: "1. ข้อใดอธิบายความหมายของปัญญาประดิษฐ์ (AI) ได้ถูกต้องที่สุด", options: ["ก. ระบบที่จัดเก็บและค้นหาข้อมูลโดยอัตโนมัติ", "ข. ระบบที่สามารถเลียนแบบความสามารถทางสติปัญญาของมนุษย์", "ค. ระบบที่ทำงานตามคำสั่งที่กำหนดไว้ล่วงหน้าเท่านั้น", "ง. ระบบที่เชื่อมโยงข้อมูลผ่านเครือข่ายอินเทอร์เน็ต"], correct: 1, domain: "basic" },
             { q: "2. ปัจจัยใดมีความสำคัญต่อการเรียนรู้ของ AI ที่ใช้การเรียนรู้ของเครื่องมากที่สุด", options: ["ก. ความเร็วของระบบอินเทอร์เน็ต", "ข. จำนวนผู้ใช้งานระบบ", "ค. คุณภาพและความหลากหลายของข้อมูลฝึกสอน", "ง. ประสิทธิภาพของอุปกรณ์แสดงผล"], correct: 2, domain: "basic" },
             { q: "3. Generative AI มีความสามารถโดดเด่นในด้านใด", options: ["ก. การสร้างเนื้อหาใหม่จากรูปแบบข้อมูลที่เรียนรู้", "ข. การค้นหาข้อมูลจากเว็บไซต์ที่มีอยู่", "ค. การจัดเก็บข้อมูลให้เป็นหมวดหมู่", "ง. การประมวลผลข้อมูลตามสูตรที่กำหนด"], correct: 0, domain: "basic" },
@@ -451,7 +578,6 @@
             { q: "12. การเขียนคำสั่ง (Prompt) ให้ AI สร้างผลลัพธ์ตรงตามความต้องการ ควรให้ความสำคัญกับสิ่งใด", options: ["ก. การใช้คำศัพท์ทางเทคนิคให้มากที่สุด", "ข. การระบุเป้าหมาย บริบท และรายละเอียดที่ชัดเจน", "ค. การใช้คำสั่งที่มีความยาวมากที่สุด", "ง. การใช้คำสั่งเดียวกันกับทุกประเภทงาน"], correct: 1, domain: "basic" },
             { q: "13. ข้อใดเป็นจุดแข็งของ AI ที่สามารถนำมาใช้สนับสนุนการทำงานของครูได้", options: ["ก. การประมวลผลข้อมูลและทำงานซ้ำได้รวดเร็ว", "ข. การตัดสินความเหมาะสมทางจริยธรรม", "ค. การเข้าใจความรู้สึกของผู้เรียนอย่างสมบูรณ์", "ง. การรับผิดชอบต่อผลการตัดสินใจแทนครู"], correct: 0, domain: "basic" },
 
-            // ด้านที่ 2: การประยุกต์ใช้ปัญญาประดิษฐ์ในการจัดการเรียนรู้ (ข้อ 14–26)
             { q: "14. ก่อนใช้ AI ออกแบบกิจกรรมการเรียนรู้ ครูควรดำเนินการสิ่งใดเป็นอันดับแรก", options: ["ก. เลือกเครื่องมือ AI ที่มีความสามารถสูง", "ข. ศึกษาตัวอย่างกิจกรรมจากผู้ใช้งานคนอื่น", "ค. กำหนดวัตถุประสงค์และผลลัพธ์การเรียนรู้", "ง. กำหนดรูปแบบสื่อที่จะใช้ในกิจกรรม"], correct: 2, domain: "usage" },
             { q: "15. ข้อใดเป็นตัวอย่างของการเรียนรู้แบบปรับเหมาะ (Adaptive Learning)", options: ["ก. ให้ผู้เรียนทุกคนเรียนเนื้อหาตามลำดับเดียวกัน", "ข. ให้ผู้เรียนเลือกเวลาเรียนตามความสะดวก", "ค. ใช้สื่อดิจิทัลหลายประเภทในบทเรียนเดียวกัน", "ง. ปรับระดับเนื้อหาตามความสามารถของผู้เรียนแต่ละคน"], correct: 3, domain: "usage" },
             { q: "16. เมื่อใช้ AI สร้างข้อสอบ ครูควรตรวจสอบสิ่งใดเป็นสำคัญ", options: ["ก. จำนวนข้อสอบและความยาวของคำถาม", "ข. ความถูกต้องและความสอดคล้องกับจุดประสงค์การเรียนรู้", "ค. การกระจายตำแหน่งของคำตอบ", "ง. รูปแบบการจัดวางและความสวยงาม"], correct: 1, domain: "usage" },
@@ -466,7 +592,6 @@
             { q: "25. หากต้องการใช้ AI ช่วยสร้างวิดีโอเล่าเรื่อง ขั้นตอนใดควรดำเนินการก่อนสร้างวิดีโอ", options: ["ก. เลือกรูปแบบเสียงบรรยาย", "ข. กำหนดความละเอียดของวิดีโอ", "ค. เลือกภาพประกอบที่มีความสวยงาม", "ง. วางโครงเรื่องและจัดทำบทหรือสตอรีบอร์ด"], correct: 3, domain: "usage" },
             { q: "26. การใช้ AI สร้างเกมหรือแบบทดสอบเพื่อการเรียนรู้ ควรให้ความสำคัญกับสิ่งใดมากที่สุด", options: ["ก. ความสอดคล้องของกิจกรรมกับผลลัพธ์การเรียนรู้", "ข. ความสวยงามขององค์ประกอบภายในเกม", "ค. จำนวนคำถามและระดับการแข่งขัน", "ง. ความรวดเร็วในการแสดงผลคะแนน"], correct: 0, domain: "usage" },
 
-            // ด้านที่ 3: ทักษะการพัฒนา การบริหารจัดการ และจริยธรรมด้านปัญญาประดิษฐ์ (ข้อ 27–40)
             { q: "27. หากครูต้องการพัฒนานวัตกรรมการเรียนรู้โดยใช้ AI ควรเริ่มต้นจากสิ่งใด", options: ["ก. ศึกษาเครื่องมือ AI ที่กำลังได้รับความนิยม", "ข. เลือกรูปแบบนวัตกรรมที่สามารถสร้างได้ง่าย", "ค. วิเคราะห์ปัญหาและความต้องการของผู้เรียน", "ง. ศึกษาตัวอย่างผลงานจากโรงเรียนอื่น"], correct: 2, domain: "creative" },
             { q: "28. ก่อนนำกิจกรรมการเรียนรู้ที่พัฒนาด้วย AI ไปใช้ในวงกว้าง ควรดำเนินการอย่างไร", options: ["ก. ให้ครูทุกคนทดลองใช้พร้อมกัน", "ข. ทดลองใช้กับกลุ่มขนาดเล็กและประเมินผล", "ค. เผยแพร่กิจกรรมให้ผู้สนใจทดลองใช้", "ง. เพิ่มองค์ประกอบของกิจกรรมให้หลากหลาย"], correct: 1, domain: "creative" },
             { q: "29. หากผลการทดลองใช้ AI ไม่เป็นไปตามเป้าหมาย ครูควรดำเนินการอย่างไร", options: ["ก. เพิ่มระยะเวลาในการใช้งาน", "ข. เปลี่ยนเครื่องมือ AI ที่ใช้ทันที", "ค. วิเคราะห์สาเหตุและปรับปรุงแนวทางการใช้งาน", "ง. เพิ่มจำนวนกิจกรรมที่ใช้ AI"], correct: 2, domain: "creative" },
@@ -507,6 +632,7 @@
 
         async function initApp() {
             renderCourseList();
+            runTypingEffect();
             const savedId = localStorage.getItem("adaptive_id");
             if (savedId) {
                 currentUserId = savedId;
@@ -530,7 +656,7 @@
         function checkAdminPassword() {
             const password = prompt("🔒 กรุณากรอกรหัสผ่านแอดมิน (Admin Password):");
             if (password === "Admin1234") { switchView('admin-dashboard'); }
-            else if (password !== null && password !== "") { alert("❌ รหัสผ่านไม่ถูกต้อง!"); }
+            else if (password !== null && password !== "") { showToast("รหัสผ่านไม่ถูกต้อง!", "error"); }
         }
 
         function restoreUserDataFromLocal(id) {
@@ -635,12 +761,13 @@
             const name = document.getElementById('reg-name').value.trim();
             const pass = document.getElementById('reg-pass').value.trim();
             const btn = document.getElementById('btn-reg-submit');
-            if (!id || !name || !pass) { alert("กรุณากรอกข้อมูลให้ครบ"); return; }
+            if (!id || !name || !pass) { showToast("กรุณากรอกข้อมูลให้ครบ", "warning"); return; }
             await fetchUsersDB();
-            if (dbUsers.find(u => u.id === id)) { alert("Username นี้มีคนใช้แล้วครับ"); return; }
+            if (dbUsers.find(u => u.id === id)) { showToast("Username นี้มีคนใช้แล้วครับ", "error"); return; }
             btn.innerText = "กำลังสร้างบัญชี..."; btn.disabled = true;
             await fetch(GOOGLE_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: 'register', id, name, password: pass }) });
-            alert("สมัครสมาชิกสำเร็จ!"); await fetchUsersDB();
+            showToast("สมัครสมาชิกสำเร็จ! เข้าสู่ระบบได้เลย", "success");
+            await fetchUsersDB();
             toggleAuthMode('login'); document.getElementById('login-id').value = id;
             btn.innerText = "สมัครสมาชิกเลย!"; btn.disabled = false;
         }
@@ -649,7 +776,7 @@
             const id = document.getElementById('login-id').value.trim();
             const pass = document.getElementById('login-pass').value.trim();
             const btn = document.getElementById('btn-login-submit');
-            if (!id || !pass) { alert("กรุณากรอกข้อมูลให้ครบ"); return; }
+            if (!id || !pass) { showToast("กรุณากรอกข้อมูลให้ครบ", "warning"); return; }
             btn.innerText = "กำลังตรวจสอบ..."; btn.disabled = true; await fetchUsersDB();
             const user = dbUsers.find(u => u.id === id && u.password === pass);
             if (user) {
@@ -683,8 +810,9 @@
                 restoreUserDataFromLocal(currentUserId);
                 updateUserNameDisplay();
                 fetch(GOOGLE_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: 'record_login', id: currentUserId }) });
+                showToast(`ยินดีต้อนรับ, ${currentUserName}!`, "success");
                 switchView('dashboard');
-            } else { alert("ข้อมูลไม่ถูกต้องครับ"); }
+            } else { showToast("Username หรือรหัสผ่านไม่ถูกต้อง", "error"); }
             btn.innerText = "เข้าสู่ระบบ"; btn.disabled = false;
         }
 
@@ -693,6 +821,7 @@
             currentUserId = "";
             currentUserName = "";
             updateUserNameDisplay();
+            showToast("ออกจากระบบเรียบร้อยแล้ว", "info");
             switchView('landing');
         }
 
@@ -701,7 +830,6 @@
                 document.getElementById('view-' + v)?.classList.add('hidden');
             });
 
-            // แสดงแถบเมนูบนเฉพาะเมื่อล็อกอินแล้ว และไม่ได้อยู่หน้า landing / auth
             const nav = document.getElementById('nav-menu');
             const shouldShowNav = Boolean(currentUserId) && viewName !== 'landing' && viewName !== 'auth';
             if (shouldShowNav) {
@@ -743,7 +871,7 @@
 
         function openLesson(id) {
             if (id > 0 && window.userLevel === "-") {
-                alert("🔒 กรุณาทำแบบทดสอบก่อนเรียน (Pre-test) ก่อนเข้าสู่บทเรียนที่ 1–5 ครับ");
+                showToast("กรุณาทำแบบทดสอบก่อนเรียน (Pre-test) ก่อนเข้าสู่บทเรียนที่ 1–5 ครับ", "warning");
                 switchView('dashboard');
                 return;
             }
@@ -767,7 +895,7 @@
                 qContainer.innerHTML = '';
                 lesson.quiz.forEach((item, qIdx) => {
                     let optsHtml = item.options.map((opt, oIdx) => `
-                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer bg-white">
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer bg-white transition">
                             <input type="radio" name="lquiz-${qIdx}" value="${oIdx}" class="w-4 h-4 accent-indigo-600">
                             <span class="text-sm md:text-base text-slate-700">${opt}</span>
                         </label>
@@ -804,19 +932,21 @@
             let score = 0;
             for (let i = 0; i < lesson.quiz.length; i++) {
                 const selected = document.querySelector(`input[name="lquiz-${i}"]:checked`);
-                if (!selected) { alert(`กรุณาตอบคำถามข้อที่ ${i + 1} ให้ครบก่อนส่งครับ`); return; }
+                if (!selected) { showToast(`กรุณาตอบคำถามข้อที่ ${i + 1} ให้ครบก่อนส่งครับ`, "warning"); return; }
                 if (parseInt(selected.value) === lesson.quiz[i].correct) score++;
             }
             quizScores[currentLessonId] = score;
             completedLessons.add(currentLessonId);
             saveUserDataToAPI();
-            alert(`บันทึกคะแนนเรียบร้อย! คุณได้ ${score}/${lesson.quiz.length} คะแนน`);
+            if (score >= 4) fireConfetti();
+            showToast(`บันทึกคะแนนเรียบร้อย! คุณได้ ${score}/${lesson.quiz.length} คะแนน`, "success");
             switchView('dashboard');
         }
 
         function markLessonComplete(id) {
             completedLessons.add(id);
             saveUserDataToAPI();
+            showToast("บันทึกการเข้าเรียนบทนำเรียบร้อย!", "success");
             switchView('dashboard');
         }
 
@@ -826,6 +956,28 @@
             document.getElementById('overall-progress-text').innerText = percent + '%';
             document.getElementById('overall-progress-count').innerText = `${completedLessons.size}/${courseData.length}`;
             const hasPreTest = window.userLevel !== "-";
+
+            // อัปเดต Rank Badge
+            const rankBadge = document.getElementById('student-rank-badge');
+            if (rankBadge) {
+                if (percent === 100) rankBadge.innerText = "👑 AI Innovator";
+                else if (percent >= 50) rankBadge.innerText = "⚡ AI Creator";
+                else rankBadge.innerText = "🌱 AI Explorer";
+            }
+
+            // อัปเดตปุ่มรับเกียรติบัตร
+            const certBtn = document.getElementById('btn-download-cert');
+            if (certBtn) {
+                if (percent === 100) {
+                    certBtn.disabled = false;
+                    certBtn.innerText = "🎓 ดาวน์โหลดเกียรติบัตร (PNG)";
+                    certBtn.className = "w-full py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 cursor-pointer";
+                } else {
+                    certBtn.disabled = true;
+                    certBtn.innerText = `🎓 รับเกียรติบัตร (อีก ${courseData.length - completedLessons.size} บท)`;
+                    certBtn.className = "w-full py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-slate-100 text-slate-400 cursor-not-allowed";
+                }
+            }
 
             courseData.forEach(c => {
                 const badge = document.getElementById(`badge-list-${c.id}`);
@@ -853,6 +1005,80 @@
                 }
             });
             renderStudentCharts();
+        }
+
+        // --- Auto E-Certificate Generator ---
+        function downloadCertificate() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = 850;
+            const ctx = canvas.getContext('2d');
+
+            // Background
+            const grad = ctx.createLinearGradient(0, 0, 1200, 850);
+            grad.addColorStop(0, '#f8fafc');
+            grad.addColorStop(1, '#eef2ff');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1200, 850);
+
+            // Outer & Inner Borders
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 18;
+            ctx.strokeRect(30, 30, 1140, 790);
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(54, 54, 1092, 742);
+
+            // Header
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#4f46e5';
+            ctx.font = 'bold 34px Kanit, sans-serif';
+            ctx.fillText('EDUADAPTIVE LEARNING PLATFORM', 600, 145);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 58px Kanit, sans-serif';
+            ctx.fillText('เกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า', 600, 245);
+
+            // Student Name
+            ctx.fillStyle = '#4f46e5';
+            ctx.font = '800 66px Kanit, sans-serif';
+            ctx.fillText(currentUserName || currentUserId, 600, 365);
+
+            // Underline
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(280, 395);
+            ctx.lineTo(920, 395);
+            ctx.stroke();
+
+            // Description
+            ctx.fillStyle = '#334155';
+            ctx.font = '500 30px Kanit, sans-serif';
+            ctx.fillText('ได้ผ่านการเรียนรู้และทำแบบทดสอบครบตามหลักสูตร', 600, 470);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 34px Kanit, sans-serif';
+            ctx.fillText('การประยุกต์ใช้ปัญญาประดิษฐ์ (AI) เพื่อการออกแบบสื่อดิจิทัล', 600, 525);
+
+            // Date & Signature
+            const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+            ctx.fillStyle = '#64748b';
+            ctx.font = '400 24px Kanit, sans-serif';
+            ctx.fillText(`ให้ไว้ ณ วันที่ ${today}`, 600, 610);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '700 28px Kanit, sans-serif';
+            ctx.fillText('Sitthichai Tanphon', 600, 710);
+            ctx.fillStyle = '#64748b';
+            ctx.font = '400 22px Kanit, sans-serif';
+            ctx.fillText('ผู้พัฒนาแพลตฟอร์ม EduAdaptive', 600, 745);
+
+            const link = document.createElement('a');
+            link.download = `Certificate_${currentUserId}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            fireConfetti();
+            showToast("ดาวน์โหลดเกียรติบัตรเรียบร้อยแล้ว!", "success");
         }
 
         function renderStudentCharts() {
@@ -910,6 +1136,7 @@
         function renderQuestion() {
             const item = questions[curQ];
             document.getElementById('q-counter').innerText = `คำถามที่ ${curQ + 1}/${questions.length}`;
+            document.getElementById('test-progress-bar').style.width = `${((curQ + 1) / questions.length) * 100}%`;
             document.getElementById('q-text').innerText = item.q;
             const box = document.getElementById('options-box'); box.innerHTML = '';
             item.options.forEach((opt, idx) => {
@@ -979,6 +1206,7 @@
 
             saveUserDataToAPI();
             restoreUserDataFromLocal(currentUserId);
+            fireConfetti();
             document.getElementById('res-title').innerText = testMode === 'pre' ? 'วิเคราะห์ผล Pre-test สำเร็จ!' : 'บันทึกผล Post-test สำเร็จ!';
             document.getElementById('res-pre-score').innerText = window.userLevel !== "-" ? `${window.userScore}/${questions.length}` : 'ยังไม่ได้ทำ';
             document.getElementById('res-post-score').innerText = window.postScore !== null ? `${window.postScore}/${questions.length}` : 'ยังไม่ได้ทำ';
@@ -1021,9 +1249,33 @@
             } catch (e) { tbody.innerHTML = '<tr><td colspan="6" class="text-center p-6 text-rose-500 font-bold">❌ โหลดข้อมูลล้มเหลว</td></tr>'; }
         }
 
+        function exportAdminCSV() {
+            if (!dbUsers || dbUsers.length === 0) { showToast("ยังไม่มีข้อมูลสำหรับ Export", "warning"); return; }
+            const headers = ["Username", "Name", "Pre_Score", "Level", "Pre_Domains", "Quiz1", "Quiz2", "Quiz3", "Quiz4", "Quiz5", "Post_Score", "Post_Domains", "Progress"];
+            const rows = dbUsers.map(u => [
+                u.id, u.name, u.score, u.level, u.preDomains || "",
+                u.quiz1 ?? "", u.quiz2 ?? "", u.quiz3 ?? "", u.quiz4 ?? "", u.quiz5 ?? "",
+                u.postScore ?? "", u.postDomains || "", u.progress ?? 0
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `EduAdaptive_Data_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว!", "success");
+        }
+
         function toggleChat() {
             const box = document.getElementById('ai-chat-box');
             box.classList.toggle('hidden'); box.classList.toggle('flex');
+        }
+
+        function sendQuickPrompt(text) {
+            document.getElementById('ai-chat-input').value = text;
+            sendChatMessage();
         }
 
         async function sendChatMessage() {
@@ -1040,7 +1292,8 @@
                 const response = await fetch(GOOGLE_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ask_gemini', prompt: message }) });
                 const data = await response.json();
                 document.getElementById(loadingId).remove();
-                chatMessages.innerHTML += `<div class="${data.status === 'success' ? 'bg-white text-slate-700 border-slate-100' : 'bg-rose-50 text-rose-700 border-rose-200'} p-3 rounded-2xl rounded-tl-none border self-start text-sm max-w-[85%] break-words shadow-sm">${data.reply || 'ระบบขัดข้อง'}</div>`;
+                const formattedReply = data.status === 'success' ? formatChatMarkdown(data.reply || 'ระบบขัดข้อง') : (data.reply || 'ระบบขัดข้อง');
+                chatMessages.innerHTML += `<div class="${data.status === 'success' ? 'bg-white text-slate-700 border-slate-100' : 'bg-rose-50 text-rose-700 border-rose-200'} p-3.5 rounded-2xl rounded-tl-none border self-start text-sm max-w-[88%] break-words shadow-sm leading-relaxed">${formattedReply}</div>`;
             } catch (error) {
                 document.getElementById(loadingId).remove();
                 chatMessages.innerHTML += `<div class="bg-rose-50 text-rose-700 p-3 rounded-2xl self-start text-sm font-bold">❌ ขออภัย ระบบ AI ขัดข้องชั่วคราว</div>`;
