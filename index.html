@@ -26,6 +26,10 @@
             from { opacity: 0; transform: translateX(40px) scale(0.95); }
             to { opacity: 1; transform: translateX(0) scale(1); }
         }
+        @keyframes rocketFly {
+            0%, 100% { transform: translateY(0px) rotate(12deg); }
+            50% { transform: translateY(-16px) rotate(7deg); }
+        }
         .bg-glow-1 { position: fixed; width: 520px; height: 520px; background: radial-gradient(circle, rgba(99,102,241,0.16) 0%, rgba(248,250,252,0) 70%); top: -120px; left: -100px; z-index: -1; border-radius: 50%; animation: floatSlow 12s ease-in-out infinite; }
         .bg-glow-2 { position: fixed; width: 620px; height: 620px; background: radial-gradient(circle, rgba(236,72,153,0.12) 0%, rgba(248,250,252,0) 70%); bottom: -60px; right: -120px; z-index: -1; border-radius: 50%; animation: floatReverse 15s ease-in-out infinite; }
         .modern-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 1.5rem; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08); }
@@ -40,6 +44,7 @@
         .progress-shimmer { background: linear-gradient(90deg, #10b981 0%, #34d399 40%, #6ee7b7 50%, #34d399 60%, #10b981 100%); background-size: 200% 100%; animation: shimmer 2.5s linear infinite; }
         .toast-item { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .typing-cursor { display: inline-block; width: 3px; height: 1em; background-color: #6366f1; margin-left: 4px; vertical-align: middle; animation: pulse 1s infinite; }
+        .rocket-fly { animation: rocketFly 2.6s ease-in-out infinite; }
     </style>
 </head>
 <body class="min-h-screen relative selection:bg-indigo-500 selection:text-white">
@@ -238,7 +243,7 @@
                         <p class="font-medium text-indigo-100">Username: <span id="display-student-id"></span></p>
                         <div class="flex flex-wrap gap-3 pt-2" id="dashboard-action-btn"></div>
                     </div>
-                    <div class="hidden md:block text-7xl transform rotate-12 drop-shadow-2xl z-10">🚀</div>
+                    <div class="hidden md:block text-7xl drop-shadow-2xl z-10 rocket-fly select-none">🚀</div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -445,7 +450,7 @@
                 id: 0,
                 badge: "บทนำ",
                 title: "ปฐมนิเทศและคำแนะนำการใช้งานแพลตฟอร์ม",
-                docUrl: "https://drive.google.com/",
+                docUrl: "https://drive.google.com/file/d/1nrUaYGab8NQoJT5tG5l1c9688gRbgcVA/view?usp=drive_link",
                 hasQuiz: false,
                 content: `<div class="space-y-6">
                             <p>ยินดีต้อนรับนักศึกษา ป.บัณฑิต ทุกท่านเข้าสู่แพลตฟอร์มการเรียนรู้แบบปรับเหมาะ (EduAdaptive) ครับ รับชมวิดีโอปฐมนิเทศด้านล่างนี้ก่อนเริ่มเรียนได้เลยครับ</p>
@@ -1014,14 +1019,12 @@
             canvas.height = 850;
             const ctx = canvas.getContext('2d');
 
-            // Background
             const grad = ctx.createLinearGradient(0, 0, 1200, 850);
             grad.addColorStop(0, '#f8fafc');
             grad.addColorStop(1, '#eef2ff');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 1200, 850);
 
-            // Outer & Inner Borders
             ctx.strokeStyle = '#4f46e5';
             ctx.lineWidth = 18;
             ctx.strokeRect(30, 30, 1140, 790);
@@ -1029,7 +1032,6 @@
             ctx.lineWidth = 4;
             ctx.strokeRect(54, 54, 1092, 742);
 
-            // Header
             ctx.textAlign = 'center';
             ctx.fillStyle = '#4f46e5';
             ctx.font = 'bold 34px Kanit, sans-serif';
@@ -1039,12 +1041,10 @@
             ctx.font = '800 58px Kanit, sans-serif';
             ctx.fillText('เกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า', 600, 245);
 
-            // Student Name
             ctx.fillStyle = '#4f46e5';
             ctx.font = '800 66px Kanit, sans-serif';
             ctx.fillText(currentUserName || currentUserId, 600, 365);
 
-            // Underline
             ctx.strokeStyle = '#e2e8f0';
             ctx.lineWidth = 3;
             ctx.beginPath();
@@ -1052,7 +1052,6 @@
             ctx.lineTo(920, 395);
             ctx.stroke();
 
-            // Description
             ctx.fillStyle = '#334155';
             ctx.font = '500 30px Kanit, sans-serif';
             ctx.fillText('ได้ผ่านการเรียนรู้และทำแบบทดสอบครบตามหลักสูตร', 600, 470);
@@ -1060,7 +1059,6 @@
             ctx.font = '700 34px Kanit, sans-serif';
             ctx.fillText('การประยุกต์ใช้ปัญญาประดิษฐ์ (AI) เพื่อการออกแบบสื่อดิจิทัล', 600, 525);
 
-            // Date & Signature
             const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
             ctx.fillStyle = '#64748b';
             ctx.font = '400 24px Kanit, sans-serif';
