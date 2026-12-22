@@ -37,7 +37,7 @@
             <div id="nav-menu" class="hidden md:flex items-center gap-4">
                 <button onclick="checkAdminPassword()" class="px-5 py-2 text-sm font-bold modern-btn-outline flex items-center gap-2">🛡️ แอดมิน</button>
                 <div class="w-px h-6 bg-slate-300 mx-1"></div>
-                <button onclick="switchView('dashboard')" class="px-5 py-2 text-sm font-bold text-slate-700 hover:text-indigo-600 transition">📊 แดชบอร์ด</button>
+                <button onclick="switchView('dashboard')" class="px-5 py-2 text-sm font-bold text-slate-700 hover:text-indigo-600 transition">📊 แดชบอร์ด/หน้าหลัก</button>
                 <button onclick="handleLogout()" class="px-5 py-2 text-sm font-bold text-rose-500 border-2 border-rose-100 rounded-full hover:bg-rose-50 transition">ออกจากระบบ</button>
             </div>
         </div>
@@ -126,7 +126,7 @@
                 </div>
                 <div class="flex gap-2">
                     <button onclick="updateAdminDashboard()" class="px-5 py-2 modern-btn font-bold text-sm">🔄 โหลดข้อมูลใหม่</button>
-                    <button onclick="switchView('dashboard')" class="px-5 py-2 modern-btn-outline font-bold text-sm">กลับหน้าหลัก</button>
+                    <button onclick="switchView('dashboard')" class="px-5 py-2 modern-btn-outline font-bold text-sm">กลับหน้าแดชบอร์ด/หน้าหลัก</button>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -305,6 +305,7 @@
 
     <script>
         const GOOGLE_API_URL = "https://script.google.com/macros/s/AKfycbxhqjN5zQbJjswoLNjGVp84NzBmTlZnc8IbVUIdIM5t1DBFOCjWqL_PBP0hfrJVTCZnvg/exec";
+        const SATISFACTION_SURVEY_URL = "https://forms.gle/ใส่ลิงก์แบบสอบถามของอาจารย์";
         let dbUsers = [];
 
         // โครงสร้างบทเรียน: บทที่ 0 (บทนำ) + บทที่ 1-5 (ใส่ลิงก์เอกสาร docUrl และควิช 5 ข้อได้ตรงนี้)
@@ -547,6 +548,7 @@
                 html += `<button onclick="startTest('pre')" class="bg-amber-400 text-slate-900 font-black px-6 py-3 rounded-full text-sm shadow hover:bg-amber-300 transition">✍️ ทำแบบทดสอบก่อนเรียน (Pre-test)</button>`;
             }
             html += `<button onclick="startTest('post')" class="bg-emerald-400 text-slate-900 font-black px-6 py-3 rounded-full text-sm shadow hover:bg-emerald-300 transition">🎯 ทำแบบทดสอบหลังเรียน (Post-test)</button>`;
+            html += `<a href="${SATISFACTION_SURVEY_URL}" target="_blank" rel="noopener noreferrer" class="bg-amber-100 text-amber-900 font-black px-6 py-3 rounded-full text-sm shadow hover:bg-amber-200 transition inline-flex items-center gap-2">📋 แบบสอบถามความพึงพอใจ</a>`;
             btnArea.innerHTML = html;
         }
 
@@ -600,7 +602,7 @@
             document.getElementById('res-post-score').innerText = window.postScore !== null ? `${window.postScore}/${questions.length}` : 'ยังไม่ได้ทำ';
             document.getElementById('res-level').innerText = window.userLevel;
             document.getElementById('res-path').innerHTML = window.userPath;
-            document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('dashboard')" class="w-full px-8 py-4 modern-btn-outline font-bold text-lg">กลับหน้าหลัก</button>`;
+            document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('dashboard')" class="w-full px-8 py-4 modern-btn-outline font-bold text-lg">กลับหน้าแดชบอร์ด/หน้าหลัก</button>`;
             drawRadarChart(window.preDomains || [0,0,0], window.postDomains);
             switchView('result');
         }
@@ -922,7 +924,11 @@
                 document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('${target}')" class="w-full px-8 py-4 modern-btn font-bold text-lg">🚀 เริ่มเรียนตามเส้นทางที่แนะนำ</button>`;
             } else {
                 window.postScore = score; window.postDomains = radarArr;
-                document.getElementById('path-action-btn').innerHTML = `<button onclick="switchView('dashboard')" class="w-full px-8 py-4 modern-btn font-bold text-lg">กลับหน้าแดชบอร์ด</button>`;
+                document.getElementById('path-action-btn').innerHTML = `
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <a href="${SATISFACTION_SURVEY_URL}" target="_blank" rel="noopener noreferrer" class="flex-1 px-8 py-4 modern-btn font-bold text-lg text-center">📋 ทำแบบสอบถามความพึงพอใจ</a>
+                        <button onclick="switchView('dashboard')" class="flex-1 px-8 py-4 modern-btn-outline font-bold text-lg">กลับหน้าแดชบอร์ด/หน้าหลัก</button>
+                    </div>`;
             }
 
             saveUserDataToAPI();
