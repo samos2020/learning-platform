@@ -9,7 +9,30 @@
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Kanit', sans-serif; background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
+        :root {
+            --brand-primary: #4f46e5;
+            --brand-accent: #ec4899;
+            --surface-bg: #f8fafc;
+        }
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--surface-bg);
+            color: #0f172a;
+            overflow-x: hidden;
+            line-height: 1.65;
+        }
+
+        /* Magic UI: Subtle Architectural Dot Pattern Background */
+        .bg-dot-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: radial-gradient(rgba(99, 102, 241, 0.16) 1px, transparent 1px);
+            background-size: 24px 24px;
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 55%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 55%, transparent 100%);
+        }
+
         @keyframes floatSlow {
             0%, 100% { transform: translate(0, 0) scale(1); }
             50% { transform: translate(30px, 25px) scale(1.08); }
@@ -18,9 +41,21 @@
             0%, 100% { transform: translate(0, 0) scale(1); }
             50% { transform: translate(-30px, -20px) scale(1.06); }
         }
-        @keyframes shimmer {
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(220%) skewX(-20deg); }
+        }
+        @keyframes shimmerBar {
             0% { background-position: -200% 0; }
             100% { background-position: 200% 0; }
+        }
+        @keyframes borderBeamSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes shinyText {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
         }
         @keyframes toastIn {
             from { opacity: 0; transform: translateX(40px) scale(0.95); }
@@ -28,32 +63,177 @@
         }
         @keyframes rocketFly {
             0%, 100% { transform: translateY(0px) rotate(12deg); }
-            50% { transform: translateY(-16px) rotate(7deg); }
+            50% { transform: translateY(-14px) rotate(6deg); }
         }
         @keyframes nodePulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55); }
-            50% { box-shadow: 0 0 0 12px rgba(99, 102, 241, 0); }
+            0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); }
+            50% { box-shadow: 0 0 0 12px rgba(79, 70, 229, 0); }
         }
-        .bg-glow-1 { position: fixed; width: 520px; height: 520px; background: radial-gradient(circle, rgba(99,102,241,0.16) 0%, rgba(248,250,252,0) 70%); top: -120px; left: -100px; z-index: -1; border-radius: 50%; animation: floatSlow 12s ease-in-out infinite; }
-        .bg-glow-2 { position: fixed; width: 620px; height: 620px; background: radial-gradient(circle, rgba(236,72,153,0.12) 0%, rgba(248,250,252,0) 70%); bottom: -60px; right: -120px; z-index: -1; border-radius: 50%; animation: floatReverse 15s ease-in-out infinite; }
-        .modern-card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.75); border-radius: 1.5rem; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08); }
-        .modern-btn { background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%); color: white; border-radius: 9999px; transition: all 0.25s ease; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); border: none; }
-        .modern-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45); }
-        .modern-btn:disabled { background: #cbd5e1; box-shadow: none; transform: none; cursor: not-allowed; }
-        .modern-btn-outline { background: white; color: #4f46e5; border: 2px solid #e2e8f0; border-radius: 9999px; transition: all 0.25s ease; }
-        .modern-btn-outline:hover { border-color: #4f46e5; background: #f8fafc; transform: translateY(-1px); }
-        .text-gradient { background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .bg-glow-1 {
+            position: fixed; width: 540px; height: 540px;
+            background: radial-gradient(circle, rgba(99,102,241,0.16) 0%, rgba(248,250,252,0) 70%);
+            top: -140px; left: -120px; z-index: -1; border-radius: 50%;
+            animation: floatSlow 14s ease-in-out infinite;
+        }
+        .bg-glow-2 {
+            position: fixed; width: 620px; height: 620px;
+            background: radial-gradient(circle, rgba(236,72,153,0.13) 0%, rgba(248,250,252,0) 70%);
+            bottom: -100px; right: -120px; z-index: -1; border-radius: 50%;
+            animation: floatReverse 16s ease-in-out infinite;
+        }
+
+        /* Magic UI: Magic Card with Mouse-Tracking Spotlight */
+        .magic-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 35px -12px rgba(15, 23, 42, 0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            overflow: hidden;
+        }
+        .magic-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                360px circle at var(--mouse-x, -200px) var(--mouse-y, -200px),
+                rgba(99, 102, 241, 0.11),
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .magic-card:hover::before { opacity: 1; }
+        .magic-card:hover {
+            border-color: rgba(129, 140, 248, 0.55);
+            box-shadow: 0 18px 40px -15px rgba(79, 70, 229, 0.16);
+        }
+        .magic-card > * { position: relative; z-index: 1; }
+
+        /* Magic UI: Border Beam Wrapper */
+        .border-beam-wrap {
+            position: relative;
+            border-radius: 1.5rem;
+            padding: 2px;
+            overflow: hidden;
+            background: rgba(226, 232, 240, 0.85);
+            box-shadow: 0 14px 36px -14px rgba(79, 70, 229, 0.2);
+        }
+        .border-beam-wrap::before {
+            content: "";
+            position: absolute;
+            width: 220%;
+            height: 220%;
+            top: -60%;
+            left: -60%;
+            background: conic-gradient(
+                from 0deg,
+                transparent 0deg 260deg,
+                #6366f1 300deg,
+                #ec4899 335deg,
+                transparent 360deg
+            );
+            animation: borderBeamSpin 5.5s linear infinite;
+            z-index: 0;
+        }
+        .border-beam-inner {
+            position: relative;
+            z-index: 1;
+            border-radius: calc(1.5rem - 2px);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+        }
+
+        /* Magic UI: Shimmer Button */
+        .shimmer-btn {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #9333ea 100%);
+            color: white;
+            border-radius: 9999px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            box-shadow: 0 6px 20px -4px rgba(79, 70, 229, 0.48);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .shimmer-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            animation: shimmerSweep 3.2s infinite;
+            pointer-events: none;
+        }
+        .shimmer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -4px rgba(79, 70, 229, 0.55);
+        }
+        .shimmer-btn:disabled {
+            background: #cbd5e1;
+            box-shadow: none;
+            transform: none;
+            cursor: not-allowed;
+        }
+        .shimmer-btn:disabled::after { display: none; }
+
+        .modern-btn-outline {
+            background: rgba(255, 255, 255, 0.9);
+            color: #4f46e5;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9999px;
+            transition: all 0.22s ease;
+        }
+        .modern-btn-outline:hover {
+            border-color: #4f46e5;
+            background: #eef2ff;
+            transform: translateY(-1px);
+        }
+
+        /* Magic UI: Animated Shiny Pill */
+        .shiny-pill {
+            background: linear-gradient(110deg, #eef2ff 35%, #ffffff 50%, #eef2ff 65%);
+            background-size: 250% 100%;
+            animation: shinyText 4s linear infinite;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
         .tab-active { border-bottom: 3px solid #4f46e5; color: #4f46e5; font-weight: 700; }
         .tab-inactive { color: #64748b; font-weight: 500; border-bottom: 3px solid transparent; }
-        .progress-shimmer { background: linear-gradient(90deg, #10b981 0%, #34d399 40%, #6ee7b7 50%, #34d399 60%, #10b981 100%); background-size: 200% 100%; animation: shimmer 2.5s linear infinite; }
+        .progress-shimmer {
+            background: linear-gradient(90deg, #10b981 0%, #34d399 40%, #6ee7b7 50%, #34d399 60%, #10b981 100%);
+            background-size: 200% 100%;
+            animation: shimmerBar 2.5s linear infinite;
+        }
         .toast-item { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .typing-cursor { display: inline-block; width: 3px; height: 1em; background-color: #6366f1; margin-left: 4px; vertical-align: middle; animation: pulse 1s infinite; }
-        .rocket-fly { animation: rocketFly 2.6s ease-in-out infinite; }
+        .rocket-fly { animation: rocketFly 2.8s ease-in-out infinite; }
         .node-pulse { animation: nodePulse 2s infinite; }
+
+        /* Quiz Radio Card Active State */
+        .quiz-option-card:has(input:checked) {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+        }
     </style>
 </head>
 <body class="min-h-screen relative selection:bg-indigo-500 selection:text-white">
 
+    <div class="bg-dot-pattern"></div>
     <div class="bg-glow-1"></div>
     <div class="bg-glow-2"></div>
 
@@ -61,20 +241,20 @@
     <div id="toast-container" class="fixed top-24 right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
 
     <!-- Navbar -->
-    <nav class="fixed w-full z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 top-0">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center gap-4">
+    <nav class="fixed w-full z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 top-0">
+        <div class="max-w-7xl mx-auto px-5 sm:px-6 py-3.5 flex justify-between items-center gap-4">
             <div class="flex items-center gap-3 cursor-pointer group shrink-0" onclick="switchView(currentUserId ? 'dashboard' : 'landing')">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-white font-black text-lg shadow-lg group-hover:scale-105 transition-all">AI</div>
-                <span class="font-black text-slate-800 text-2xl tracking-wide uppercase">Edu<span class="text-indigo-600">Adaptive</span></span>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-500 flex items-center justify-center text-white font-black text-lg shadow-md group-hover:scale-105 transition-transform">AI</div>
+                <span class="font-black text-slate-800 text-xl sm:text-2xl tracking-wide uppercase">Edu<span class="text-indigo-600">Adaptive</span></span>
             </div>
-            <div id="nav-menu" class="hidden items-center gap-3 flex-wrap justify-end">
-                <span id="nav-user-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-sm font-bold">
+            <div id="nav-menu" class="hidden items-center gap-2.5 flex-wrap justify-end">
+                <span id="nav-user-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/70 text-indigo-700 text-sm font-bold">
                     👤 <span id="nav-user-name">ผู้ใช้งาน</span>
                 </span>
-                <button onclick="checkAdminPassword()" class="px-4 py-2 text-sm font-bold modern-btn-outline flex items-center gap-1.5">🛡️ แอดมิน</button>
-                <div class="hidden sm:block w-px h-6 bg-slate-300 mx-0.5"></div>
-                <button onclick="switchView('dashboard')" class="px-4 py-2 text-sm font-bold text-slate-700 hover:text-indigo-600 transition">📊 แดชบอร์ด/หน้าหลัก</button>
-                <button onclick="handleLogout()" class="px-4 py-2 text-sm font-bold text-rose-500 border-2 border-rose-100 rounded-full hover:bg-rose-50 transition">ออกจากระบบ</button>
+                <button onclick="checkAdminPassword()" class="px-4 py-2 text-sm font-bold modern-btn-outline flex items-center gap-1.5 min-h-[40px]">🛡️ แอดมิน</button>
+                <div class="hidden sm:block w-px h-6 bg-slate-200 mx-0.5"></div>
+                <button onclick="switchView('dashboard')" class="px-4 py-2 text-sm font-bold text-slate-700 hover:text-indigo-600 hover:bg-indigo-50/70 rounded-full transition min-h-[40px]">📊 แดชบอร์ด/หน้าหลัก</button>
+                <button onclick="handleLogout()" class="px-4 py-2 text-sm font-bold text-rose-600 border border-rose-200 rounded-full hover:bg-rose-50 transition min-h-[40px]">ออกจากระบบ</button>
             </div>
         </div>
     </nav>
@@ -83,99 +263,112 @@
 
         <!-- 1. LANDING PAGE -->
         <div id="view-landing" class="w-full relative min-h-[calc(100vh-120px)] flex items-center justify-center">
-            <div class="max-w-4xl mx-auto px-6 py-12 text-center space-y-8 z-10">
-                <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-sm font-bold shadow-sm">
-                    <span class="relative flex h-3 w-3">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-500"></span>
+            <div class="max-w-5xl mx-auto px-6 py-10 text-center space-y-8 z-10">
+                <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full shiny-pill border border-indigo-200 text-indigo-700 text-sm font-bold shadow-sm">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-500 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-600"></span>
                     </span>
-                    สำหรับนักศึกษา ป.บัณฑิต
+                    สำหรับนักศึกษา ป.บัณฑิต • Adaptive AI Platform
                 </div>
-                <h1 class="text-5xl md:text-7xl font-black leading-tight tracking-tight text-slate-900">
+
+                <h1 class="text-4xl sm:text-6xl md:text-7xl font-black leading-[1.15] tracking-tight text-slate-900">
                     ยกระดับการเรียนรู้ด้วย <br>
                     <span class="text-gradient">Adaptive AI</span>
                 </h1>
-                <div class="text-xl md:text-2xl font-bold text-indigo-600 min-h-[2.2rem]">
+
+                <div class="text-xl md:text-2xl font-bold text-indigo-600 min-h-[2.4rem]">
                     เชี่ยวชาญด้าน <span id="typing-text" class="underline decoration-fuchsia-400 decoration-4 underline-offset-4"></span><span class="typing-cursor"></span>
                 </div>
-                <p class="text-base md:text-lg text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
-                    แพลตฟอร์มวิเคราะห์สมรรถนะรายด้าน จัดแผนที่เส้นทางการเรียนรู้เฉพาะบุคคล พร้อมระบบซ่อมเสริมด้วย AI อัจฉริยะ
+
+                <p class="text-base md:text-lg text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed">
+                    แพลตฟอร์มวิเคราะห์สมรรถนะรายด้าน จัดแผนที่เส้นทางการเรียนรู้เฉพาะบุคคล พร้อมระบบซ่อมเสริมด้วย AI อัจฉริยะที่ปรับเข้ากับจุดแข็งและจุดอ่อนของคุณ
                 </p>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-2 text-left">
-                    <div class="modern-card p-4 flex items-center gap-3 hover:-translate-y-1 transition">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shrink-0">🗺️</div>
+                <!-- Magic Bento Feature Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto pt-2 text-left">
+                    <div class="magic-card p-5 flex items-start gap-4 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl shrink-0">🗺️</div>
                         <div>
-                            <p class="font-bold text-slate-800 text-sm">Adaptive Journey</p>
-                            <p class="text-xs text-slate-500">เรียงลำดับบทเรียนจากอ่อน→เก่ง</p>
+                            <p class="font-bold text-slate-800 text-base">Adaptive Journey</p>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">จัดลำดับบทเรียนอัตโนมัติจากจุดที่ควรเสริมไปสู่จุดแข็ง</p>
                         </div>
                     </div>
-                    <div class="modern-card p-4 flex items-center gap-3 hover:-translate-y-1 transition">
-                        <div class="w-10 h-10 rounded-xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center text-xl shrink-0">🤖</div>
+                    <div class="magic-card p-5 flex items-start gap-4 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-2xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center text-2xl shrink-0">🤖</div>
                         <div>
-                            <p class="font-bold text-slate-800 text-sm">AI Remediation</p>
-                            <p class="text-xs text-slate-500">ซ่อมเสริมรายข้อจนผ่าน 80%</p>
+                            <p class="font-bold text-slate-800 text-base">AI Remediation</p>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">โค้ช AI วิเคราะห์ข้อที่ผิดและซ่อมเสริมจนผ่านเกณฑ์ 80%</p>
                         </div>
                     </div>
-                    <div class="modern-card p-4 flex items-center gap-3 hover:-translate-y-1 transition">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">🎓</div>
+                    <div class="magic-card p-5 flex items-start gap-4 hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl shrink-0">🎓</div>
                         <div>
-                            <p class="font-bold text-slate-800 text-sm">E-Certificate</p>
-                            <p class="text-xs text-slate-500">รับเกียรติบัตรเมื่อเรียนจบ</p>
+                            <p class="font-bold text-slate-800 text-base">E-Certificate</p>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">ดาวน์โหลดเกียรติบัตรทันทีเมื่อพิชิตครบทุกบทเรียน</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-4 pt-4 justify-center">
-                    <button onclick="switchView('auth')" class="px-10 py-4 text-lg font-bold modern-btn flex items-center justify-center gap-2">
+                    <button onclick="switchView('auth')" class="px-10 py-4 text-lg font-bold shimmer-btn flex items-center justify-center gap-2 min-h-[56px]">
                         เข้าสู่ระบบเพื่อเริ่มเรียน 🚀
                     </button>
-                    <button onclick="checkAdminPassword()" class="px-8 py-4 text-lg font-bold modern-btn-outline">
+                    <button onclick="checkAdminPassword()" class="px-8 py-4 text-lg font-bold modern-btn-outline min-h-[56px]">
                         🛡️ โหมดแอดมิน
                     </button>
                 </div>
             </div>
-            <div class="fixed bottom-6 left-6 px-5 py-2 modern-card flex items-center gap-2 text-sm z-20">
-                <span class="text-slate-500 tracking-wide uppercase text-xs font-bold">By</span>
+
+            <div class="fixed bottom-6 left-6 px-5 py-2.5 magic-card flex items-center gap-2 text-sm z-20">
+                <span class="text-slate-400 tracking-wider uppercase text-xs font-bold">By</span>
                 <span class="text-slate-800 font-black">Sitthichai Tanphon</span>
             </div>
         </div>
 
-        <!-- 2. หน้า AUTH -->
+        <!-- 2. หน้า AUTH (Border Beam Card) -->
         <div id="view-auth" class="hidden max-w-md mx-auto px-4 mt-8">
-            <div class="modern-card overflow-hidden">
-                <div class="flex border-b border-slate-200 bg-slate-50/50">
-                    <button onclick="toggleAuthMode('login')" id="tab-login" class="w-1/2 py-4 text-center tab-active text-lg bg-white">เข้าสู่ระบบ</button>
-                    <button onclick="toggleAuthMode('register')" id="tab-register" class="w-1/2 py-4 text-center tab-inactive text-lg">สมัครสมาชิก</button>
-                </div>
-                <div class="p-8 space-y-6">
-                    <div id="form-login" class="space-y-5">
-                        <div class="text-center mb-4"><h2 class="text-2xl font-black text-slate-800">กลับมาลุยกันต่อ!</h2></div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-2">Username</label>
-                            <input type="text" id="login-id" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-2">รหัสผ่าน</label>
-                            <input type="password" id="login-pass" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white" onkeypress="if(event.key === 'Enter') handleLogin()">
-                        </div>
-                        <button onclick="handleLogin()" id="btn-login-submit" class="w-full py-4 font-bold text-lg modern-btn mt-2">เข้าสู่ระบบ</button>
+            <div class="border-beam-wrap">
+                <div class="border-beam-inner overflow-hidden">
+                    <div class="flex border-b border-slate-200 bg-slate-50/70">
+                        <button onclick="toggleAuthMode('login')" id="tab-login" class="w-1/2 py-4 text-center tab-active text-lg bg-white">เข้าสู่ระบบ</button>
+                        <button onclick="toggleAuthMode('register')" id="tab-register" class="w-1/2 py-4 text-center tab-inactive text-lg">สมัครสมาชิก</button>
                     </div>
-                    <div id="form-register" class="hidden space-y-5">
-                        <div class="text-center mb-4"><h2 class="text-2xl font-black text-slate-800">สร้างบัญชีใหม่</h2></div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-2">Username</label>
-                            <input type="text" id="reg-id" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white font-medium">
+                    <div class="p-8 space-y-6">
+                        <div id="form-login" class="space-y-5">
+                            <div class="text-center mb-2">
+                                <h2 class="text-2xl font-black text-slate-800">กลับมาลุยกันต่อ!</h2>
+                                <p class="text-xs text-slate-500 mt-1">เข้าสู่ระบบเพื่อดูแผนที่การเรียนรู้ส่วนตัวของคุณ</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Username</label>
+                                <input type="text" id="login-id" placeholder="กรอก Username ของคุณ" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 bg-white font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">รหัสผ่าน</label>
+                                <input type="password" id="login-pass" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 bg-white" onkeypress="if(event.key === 'Enter') handleLogin()">
+                            </div>
+                            <button onclick="handleLogin()" id="btn-login-submit" class="w-full py-4 font-bold text-lg shimmer-btn mt-2">เข้าสู่ระบบ</button>
                         </div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-2">ชื่อ-นามสกุลจริง</label>
-                            <input type="text" id="reg-name" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white font-medium">
+                        <div id="form-register" class="hidden space-y-5">
+                            <div class="text-center mb-2">
+                                <h2 class="text-2xl font-black text-slate-800">สร้างบัญชีใหม่</h2>
+                                <p class="text-xs text-slate-500 mt-1">ลงทะเบียนครั้งเดียว เก็บข้อมูลพัฒนาการครบทุกบท</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Username</label>
+                                <input type="text" id="reg-id" placeholder="เช่น student01" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 bg-white font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">ชื่อ-นามสกุลจริง</label>
+                                <input type="text" id="reg-name" placeholder="ใช้แสดงบนเกียรติบัตร" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 bg-white font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">ตั้งรหัสผ่าน</label>
+                                <input type="password" id="reg-pass" placeholder="ตั้งรหัสผ่านที่จำง่าย" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 bg-white font-medium">
+                            </div>
+                            <button onclick="handleRegister()" id="btn-reg-submit" class="w-full py-4 font-bold text-lg shimmer-btn mt-2">สมัครสมาชิกเลย!</button>
                         </div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-2">ตั้งรหัสผ่าน</label>
-                            <input type="password" id="reg-pass" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white font-medium">
-                        </div>
-                        <button onclick="handleRegister()" id="btn-reg-submit" class="w-full py-4 font-bold text-lg modern-btn mt-2">สมัครสมาชิกเลย!</button>
                     </div>
                 </div>
             </div>
@@ -183,37 +376,40 @@
 
         <!-- 3. หน้า ADMIN DASHBOARD -->
         <div id="view-admin-dashboard" class="hidden max-w-7xl mx-auto px-6 space-y-8 mt-4">
-            <div class="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-slate-200 pb-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-6">
                 <div>
-                    <h2 class="text-3xl font-black text-slate-900">พื้นที่ผู้ดูแลระบบ (Admin)</h2>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Admin Analytics</span>
+                    <h2 class="text-3xl font-black text-slate-900 mt-2">พื้นที่ผู้ดูแลระบบ (Admin)</h2>
                     <p class="text-slate-500 font-medium mt-1">สรุปข้อมูล Pre-test, ควิชครั้งแรก (E1), ประวัติซ่อมเสริม และ Post-test แบบ Real-time</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="exportAdminCSV()" class="px-5 py-2 bg-emerald-600 text-white rounded-full font-bold text-sm hover:bg-emerald-700 transition shadow">📥 Export CSV (Excel/SPSS)</button>
-                    <button onclick="updateAdminDashboard()" class="px-5 py-2 modern-btn font-bold text-sm">🔄 โหลดข้อมูลใหม่</button>
-                    <button onclick="switchView(currentUserId ? 'dashboard' : 'landing')" class="px-5 py-2 modern-btn-outline font-bold text-sm">กลับหน้าหลัก</button>
+                <div class="flex flex-wrap gap-2.5">
+                    <button onclick="exportAdminCSV()" class="px-5 py-2.5 bg-emerald-600 text-white rounded-full font-bold text-sm hover:bg-emerald-700 transition shadow">📥 Export CSV (Excel/SPSS)</button>
+                    <button onclick="updateAdminDashboard()" class="px-5 py-2.5 shimmer-btn font-bold text-sm">🔄 โหลดข้อมูลใหม่</button>
+                    <button onclick="switchView(currentUserId ? 'dashboard' : 'landing')" class="px-5 py-2.5 modern-btn-outline font-bold text-sm">กลับหน้าหลัก</button>
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <div class="modern-card p-6 bg-gradient-to-br from-blue-500 to-blue-600 text-white border-none">
-                    <p class="font-bold opacity-80 text-sm">ผู้เรียนทั้งหมด</p>
-                    <h3 class="text-5xl font-black mt-2" id="admin-total-users">0</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
+                <div class="magic-card p-6 bg-gradient-to-br from-blue-600 to-indigo-600 text-white border-none">
+                    <p class="font-bold text-white/80 text-sm">ผู้เรียนทั้งหมด</p>
+                    <h3 class="text-5xl font-black mt-2 tabular-nums" id="admin-total-users">0</h3>
                 </div>
-                <div class="modern-card p-6 bg-gradient-to-br from-amber-500 to-orange-500 text-white border-none">
-                    <p class="font-bold opacity-80 text-sm">เฉลี่ย Pre-test</p>
-                    <h3 class="text-5xl font-black mt-2" id="admin-avg-score">0</h3>
+                <div class="magic-card p-6 bg-gradient-to-br from-amber-500 to-orange-500 text-white border-none">
+                    <p class="font-bold text-white/80 text-sm">เฉลี่ย Pre-test</p>
+                    <h3 class="text-5xl font-black mt-2 tabular-nums" id="admin-avg-score">0</h3>
                 </div>
-                <div class="modern-card p-6 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white border-none">
-                    <p class="font-bold opacity-80 text-sm">เฉลี่ย Post-test</p>
-                    <h3 class="text-5xl font-black mt-2" id="admin-avg-post">0</h3>
+                <div class="magic-card p-6 bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-none">
+                    <p class="font-bold text-white/80 text-sm">เฉลี่ย Post-test</p>
+                    <h3 class="text-5xl font-black mt-2 tabular-nums" id="admin-avg-post">-</h3>
                 </div>
-                <div class="modern-card p-6 bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-none">
-                    <p class="font-bold opacity-80 text-sm">อัตราเรียนจบ 100%</p>
-                    <h3 class="text-5xl font-black mt-2" id="admin-completion">0%</h3>
+                <div class="magic-card p-6 bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white border-none">
+                    <p class="font-bold text-white/80 text-sm">อัตราเรียนจบ 100%</p>
+                    <h3 class="text-5xl font-black mt-2 tabular-nums" id="admin-completion">0%</h3>
                 </div>
             </div>
-            <div class="modern-card overflow-hidden">
-                <div class="p-6 border-b border-slate-100"><h3 class="font-bold text-xl text-slate-800">ตารางคะแนนผู้เรียนรายบุคคล</h3></div>
+            <div class="magic-card overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="font-bold text-xl text-slate-800">ตารางคะแนนผู้เรียนรายบุคคล</h3>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
@@ -236,24 +432,25 @@
         </div>
 
         <!-- 4. หน้า DASHBOARD & บทเรียน -->
-        <div class="max-w-5xl mx-auto px-6 space-y-8 mt-4">
-            <div id="view-dashboard" class="hidden space-y-8">
-                <!-- Adaptive Theme Header -->
-                <div id="dashboard-hero" class="modern-card p-8 md:p-10 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none relative overflow-hidden transition-all duration-500">
-                    <div class="space-y-4 z-10">
-                        <div class="flex flex-wrap items-center gap-3">
+        <div class="max-w-6xl mx-auto px-5 sm:px-6 space-y-8 mt-4">
+            <div id="view-dashboard" class="hidden space-y-7">
+
+                <!-- Adaptive Hero Banner -->
+                <div id="dashboard-hero" class="magic-card p-7 md:p-10 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none relative overflow-hidden transition-all duration-500">
+                    <div class="space-y-4 z-10 w-full md:w-auto">
+                        <div class="flex flex-wrap items-center gap-2.5">
                             <h2 class="text-3xl md:text-4xl font-black">สวัสดี, <span id="display-student-name" class="text-amber-300">ผู้ใช้งาน</span>!</h2>
                             <span id="student-rank-badge" class="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold border border-white/30">🌱 AI Explorer</span>
                             <span id="student-level-badge" class="hidden px-3.5 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-black shadow-sm"></span>
                         </div>
-                        <p class="font-medium text-white/85">Username: <span id="display-student-id"></span></p>
-                        <div class="flex flex-wrap gap-3 pt-2" id="dashboard-action-btn"></div>
+                        <p class="font-medium text-white/85 text-sm">Username: <span id="display-student-id"></span></p>
+                        <div class="flex flex-wrap gap-2.5 pt-1" id="dashboard-action-btn"></div>
                     </div>
                     <div class="hidden md:block text-7xl drop-shadow-2xl z-10 rocket-fly select-none">🚀</div>
                 </div>
 
-                <!-- 🌟 โซนใหม่: แดชบอร์ดเส้นทางการเรียนรู้เฉพาะบุคคล (Visual Journey Map + Competency Bars + Spotlight) -->
-                <div id="adaptive-journey-section" class="modern-card p-6 md:p-8 space-y-6 border-2 border-indigo-100">
+                <!-- BENTO ROW 1: Visual Journey Map + Competency Bars + Border-Beam Spotlight -->
+                <div id="adaptive-journey-section" class="magic-card p-6 md:p-8 space-y-6">
                     <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
                         <div>
                             <span class="text-xs font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">🗺️ Personalized Adaptive Path</span>
@@ -272,176 +469,226 @@
                         <div id="journey-stepper" class="flex items-center justify-between min-w-[640px] gap-2 px-2 py-3"></div>
                     </div>
 
-                    <!-- Competency Bars (ซ้าย) + Spotlight Next Action (ขวา) -->
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 pt-2">
-                        <div class="md:col-span-5 bg-slate-50/80 rounded-2xl p-5 border border-slate-100 space-y-3">
+                    <!-- Competency Bars (ซ้าย) + Border-Beam Spotlight Next Action (ขวา) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+                        <div class="lg:col-span-5 bg-slate-50/90 rounded-2xl p-5 border border-slate-200/70 space-y-3.5">
                             <h4 class="font-bold text-sm text-slate-700 flex items-center gap-2">📊 พลังสมรรถนะ 3 ด้าน (จาก Pre-test)</h4>
-                            <div id="competency-bars" class="space-y-3"></div>
+                            <div id="competency-bars" class="space-y-3.5"></div>
                         </div>
-                        <div id="spotlight-action-card" class="md:col-span-7 rounded-2xl p-5 border-2 flex flex-col justify-between gap-4"></div>
+                        <div class="lg:col-span-7 border-beam-wrap">
+                            <div id="spotlight-action-card" class="border-beam-inner p-6 h-full flex flex-col justify-between gap-4"></div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Progress + Dynamic Roadmap List -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="modern-card p-6 md:col-span-1 flex flex-col justify-between">
+                <!-- BENTO ROW 2: Circular Mastery Progress + Dynamic Course List -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Animated Circular Progress Card -->
+                    <div class="magic-card p-6 lg:col-span-4 flex flex-col justify-between">
                         <div>
-                            <h3 class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-2 mb-6">ความคืบหน้าของคุณ</h3>
-                            <div class="text-center py-4">
-                                <span id="overall-progress-text" class="text-6xl font-black text-gradient">0%</span>
-                                <p class="text-slate-500 font-medium mt-2">ผ่านเกณฑ์ <span id="overall-progress-count" class="font-bold text-slate-700">0/6</span> บทเรียน</p>
+                            <h3 class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-3 mb-5">ความคืบหน้าของคุณ</h3>
+                            <div class="flex flex-col items-center justify-center py-2">
+                                <div class="relative w-44 h-44 flex items-center justify-center">
+                                    <svg class="w-44 h-44 -rotate-90" viewBox="0 0 120 120">
+                                        <defs>
+                                            <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                <stop offset="0%" stop-color="#4f46e5" />
+                                                <stop offset="50%" stop-color="#9333ea" />
+                                                <stop offset="100%" stop-color="#10b981" />
+                                            </linearGradient>
+                                        </defs>
+                                        <circle cx="60" cy="60" r="52" stroke="#e2e8f0" stroke-width="10" fill="none" />
+                                        <circle id="circular-progress-ring" cx="60" cy="60" r="52" stroke="url(#progressGrad)" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="326.73" stroke-dashoffset="326.73" style="transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span id="overall-progress-text" class="text-4xl font-black text-gradient tabular-nums">0%</span>
+                                        <span class="text-xs font-bold text-slate-500 mt-0.5">ผ่าน <span id="overall-progress-count" class="text-slate-800">0/6</span> บท</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden mt-4">
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mt-4">
                                 <div id="overall-progress-bar" class="progress-shimmer h-full transition-all duration-700 rounded-full" style="width: 0%;"></div>
                             </div>
                         </div>
                         <div class="mt-6 pt-4 border-t border-slate-100">
-                            <button id="btn-download-cert" onclick="downloadCertificate()" disabled class="w-full py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-slate-100 text-slate-400 cursor-not-allowed">
+                            <button id="btn-download-cert" onclick="downloadCertificate()" disabled class="w-full py-3.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-slate-100 text-slate-400 cursor-not-allowed">
                                 🎓 รับเกียรติบัตร (ผ่านครบ 100%)
                             </button>
                         </div>
                     </div>
-                    <div class="modern-card p-6 md:col-span-2">
-                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2 mb-4">
+
+                    <!-- Dynamic Roadmap List -->
+                    <div class="magic-card p-6 lg:col-span-8">
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3 mb-4">
                             <h3 class="font-bold text-lg text-slate-800">รายการบทเรียน (เรียงตามเส้นทางของคุณ)</h3>
-                            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">เกณฑ์ผ่านบทละ ≥ 80% (4/5)</span>
+                            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full">เกณฑ์ผ่านบทละ ≥ 80% (4/5)</span>
                         </div>
                         <div id="course-list-container" class="space-y-3"></div>
                     </div>
                 </div>
 
+                <!-- BENTO ROW 3: Charts -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="modern-card p-6">
-                        <h3 class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-2 mb-4">สัดส่วนการเรียน</h3>
+                    <div class="magic-card p-6">
+                        <h3 class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-3 mb-4">สัดส่วนการเรียน</h3>
                         <div class="relative h-64 w-full"><canvas id="studentDonutChart"></canvas></div>
                     </div>
-                    <div class="modern-card p-6">
-                        <h3 class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-2 mb-4">คะแนนควิชครั้งแรก (เต็ม 5)</h3>
+                    <div class="magic-card p-6">
+                        <h3 class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-3 mb-4">คะแนนควิชครั้งแรก (เต็ม 5)</h3>
                         <div class="relative h-64 w-full"><canvas id="studentBarChart"></canvas></div>
                     </div>
                 </div>
             </div>
 
-            <!-- หน้าบทเรียน -->
-            <div id="view-lesson-template" class="hidden modern-card p-8 md:p-12 space-y-8 mt-4">
-                <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-100 pb-6">
+            <!-- หน้าบทเรียน (Low-Cognitive-Load Reading View) -->
+            <div id="view-lesson-template" class="hidden magic-card p-6 sm:p-8 md:p-12 space-y-8 mt-4 max-w-4xl mx-auto">
+                <div class="flex flex-wrap justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-6">
                     <div>
-                        <span id="lesson-badge" class="font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full text-sm">บทที่ X</span>
-                        <h2 id="lesson-title" class="text-2xl md:text-3xl font-black text-slate-800 mt-3">ชื่อบทเรียน</h2>
+                        <span id="lesson-badge" class="font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-3.5 py-1 rounded-full text-sm">บทที่ X</span>
+                        <h2 id="lesson-title" class="text-2xl md:text-3xl font-black text-slate-800 mt-3 leading-snug">ชื่อบทเรียน</h2>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <a id="lesson-doc-btn" href="#" target="_blank" class="hidden px-5 py-2.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full font-bold text-sm hover:bg-amber-100 transition flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <a id="lesson-doc-btn" href="#" target="_blank" class="hidden px-5 py-2.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-full font-bold text-sm hover:bg-amber-100 transition flex items-center gap-2 min-h-[44px]">
                             📄 เอกสารประกอบบทเรียน
                         </a>
-                        <button onclick="switchView('dashboard')" class="px-5 py-2.5 modern-btn-outline font-bold text-sm">← กลับ</button>
+                        <button onclick="switchView('dashboard')" class="px-5 py-2.5 modern-btn-outline font-bold text-sm min-h-[44px]">← กลับแดชบอร์ด</button>
                     </div>
                 </div>
 
                 <!-- กล่อง Domain-Based Personalized Scaffolding -->
-                <div id="lesson-scaffolding-box" class="hidden p-6 rounded-2xl border-2 space-y-2"></div>
+                <div id="lesson-scaffolding-box" class="hidden p-6 rounded-2xl border-2 space-y-2 leading-relaxed"></div>
 
-                <div class="prose max-w-none text-slate-700 font-medium text-lg leading-relaxed" id="lesson-content"></div>
+                <div class="prose max-w-none text-slate-700 font-normal text-base md:text-lg leading-[1.8]" id="lesson-content"></div>
 
                 <!-- โซนควิชท้ายบท -->
                 <div id="lesson-quiz-section" class="hidden pt-8 border-t border-slate-200 space-y-6">
                     <div class="flex flex-wrap justify-between items-center gap-3">
                         <div>
                             <h3 class="text-2xl font-black text-indigo-700">📝 แบบทดสอบท้ายบท (5 ข้อ)</h3>
-                            <p class="text-xs text-slate-500 mt-1">ต้องได้ตั้งแต่ 4/5 คะแนน (80%) เพื่อผ่านบทเรียน • ระบบบันทึกคะแนนครั้งแรกเพื่อการวิจัย</p>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">ต้องได้ตั้งแต่ 4/5 คะแนน (80%) เพื่อผ่านบทเรียน • ระบบบันทึกคะแนนครั้งแรกเพื่อการวิจัย</p>
                         </div>
                         <span id="lesson-quiz-score-badge" class="hidden px-4 py-1.5 bg-emerald-100 text-emerald-700 font-bold rounded-full text-sm"></span>
                     </div>
                     <div id="lesson-quiz-container" class="space-y-5"></div>
 
                     <!-- กล่อง AI ซ่อมเสริม -->
-                    <div id="remediation-box" class="hidden p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-4">
+                    <div id="remediation-box" class="hidden p-6 rounded-2xl bg-amber-50/90 border-2 border-amber-300 space-y-4">
                         <div class="flex items-center gap-2 text-amber-900 font-black text-lg">
                             <span>🤖 โค้ช AI ซ่อมเสริมเฉพาะจุด (Adaptive Remediation)</span>
                         </div>
-                        <div id="remediation-content" class="text-sm md:text-base text-slate-700 leading-relaxed bg-white p-4 rounded-xl border border-amber-200"></div>
+                        <div id="remediation-content" class="text-sm md:text-base text-slate-700 leading-[1.8] bg-white p-5 rounded-xl border border-amber-200"></div>
                         <div class="flex justify-end">
-                            <button onclick="retryLessonQuiz()" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-full text-sm shadow transition">🔄 ลองทำแบบทดสอบใหม่เพื่อผ่าน 80%</button>
+                            <button onclick="retryLessonQuiz()" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-full text-sm shadow transition min-h-[44px]">🔄 ลองทำแบบทดสอบใหม่เพื่อผ่าน 80%</button>
                         </div>
                     </div>
 
                     <div class="flex justify-end">
-                        <button onclick="submitLessonQuiz()" id="btn-submit-quiz" class="px-8 py-3 modern-btn font-bold text-lg">ส่งคำตอบท้ายบท ✓</button>
+                        <button onclick="submitLessonQuiz()" id="btn-submit-quiz" class="px-8 py-3.5 shimmer-btn font-bold text-lg min-h-[52px]">ส่งคำตอบท้ายบท ✓</button>
                     </div>
                 </div>
 
                 <!-- ปุ่มจบบทเรียน (บทนำ) -->
                 <div id="lesson-complete-section" class="hidden pt-8 flex justify-end border-t border-slate-100">
-                    <button id="btn-complete-lesson" class="px-8 py-3 modern-btn font-bold text-lg">✓ รับทราบและเริ่มเรียน</button>
+                    <button id="btn-complete-lesson" class="px-8 py-3.5 shimmer-btn font-bold text-lg min-h-[52px]">✓ รับทราบและเริ่มเรียน</button>
                 </div>
             </div>
 
             <!-- หน้าข้อสอบ Pre-test / Post-test -->
-            <div id="view-test" class="hidden modern-card p-8 md:p-12 max-w-3xl mx-auto mt-4">
-                <div class="flex justify-between items-center mb-4">
-                    <span id="test-mode-badge" class="font-bold text-purple-700 bg-purple-50 px-4 py-1 rounded-full text-sm">Pre-test</span>
-                    <span id="q-counter" class="font-bold text-indigo-700 bg-indigo-50 px-4 py-1 rounded-full text-sm">คำถามที่ 1/40</span>
+            <div id="view-test" class="hidden magic-card p-6 sm:p-8 md:p-12 max-w-3xl mx-auto mt-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <span id="test-mode-badge" class="font-bold text-purple-700 bg-purple-50 border border-purple-100 px-4 py-1.5 rounded-full text-sm">Pre-test</span>
+                    <span id="q-counter" class="font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-4 py-1.5 rounded-full text-sm tabular-nums">คำถามที่ 1/40</span>
                 </div>
-                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-6">
-                    <div id="test-progress-bar" class="bg-gradient-to-r from-indigo-500 to-fuchsia-500 h-full transition-all duration-300" style="width: 2.5%;"></div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-7">
+                    <div id="test-progress-bar" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 h-full transition-all duration-300 rounded-full" style="width: 2.5%;"></div>
                 </div>
-                <h2 id="q-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-8 leading-relaxed">คำถาม...</h2>
+                <h2 id="q-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-7 leading-relaxed">คำถาม...</h2>
                 <div id="options-box" class="space-y-3"></div>
-                <div class="flex justify-between pt-8 mt-8 border-t border-slate-100">
-                    <button onclick="prevQ()" id="btn-prev" class="px-6 py-3 modern-btn-outline font-bold">ย้อนกลับ</button>
-                    <button onclick="nextQ()" id="btn-next" class="px-8 py-3 modern-btn font-bold">ถัดไป →</button>
+                <div class="flex justify-between gap-3 pt-8 mt-8 border-t border-slate-100">
+                    <button onclick="prevQ()" id="btn-prev" class="px-6 py-3 modern-btn-outline font-bold min-h-[48px]">← ย้อนกลับ</button>
+                    <button onclick="nextQ()" id="btn-next" class="px-8 py-3 shimmer-btn font-bold min-h-[48px]">ถัดไป →</button>
                 </div>
             </div>
 
-            <!-- หน้าผลลัพธ์ + กราฟใยแมงมุม -->
-            <div id="view-result" class="hidden modern-card p-8 md:p-12 text-center max-w-2xl mx-auto space-y-6 mt-4">
-                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-4xl text-white shadow-lg">🏆</div>
-                <h2 id="res-title" class="text-3xl font-black text-slate-800">ผลการวิเคราะห์</h2>
-                <div class="relative w-full max-w-sm mx-auto h-72 bg-slate-50 p-4 rounded-2xl shadow-inner">
-                    <canvas id="resultRadarChart"></canvas>
-                </div>
-                <div class="bg-indigo-50/50 p-6 rounded-2xl text-left space-y-3 border border-indigo-100">
-                    <div class="flex justify-between border-b border-indigo-100 pb-2"><span class="font-bold text-slate-600">คะแนน Pre-test:</span> <span id="res-pre-score" class="font-black text-xl text-indigo-600">-</span></div>
-                    <div class="flex justify-between border-b border-indigo-100 pb-2"><span class="font-bold text-slate-600">คะแนน Post-test:</span> <span id="res-post-score" class="font-black text-xl text-emerald-600">-</span></div>
-                    <div class="flex justify-between border-b border-indigo-100 pb-2"><span class="font-bold text-slate-600">ระดับสมรรถนะ:</span> <span id="res-level" class="font-black text-lg text-slate-800"></span></div>
-                    <div>
-                        <span class="font-bold text-slate-600 block mb-2">บทวิเคราะห์และเส้นทางแนะนำ:</span>
-                        <div id="res-path" class="font-medium text-slate-700 bg-white p-4 rounded-xl border border-slate-100 leading-relaxed text-sm"></div>
+            <!-- หน้าผลลัพธ์ + กราฟใยแมงมุม (Border Beam) -->
+            <div id="view-result" class="hidden max-w-2xl mx-auto mt-4">
+                <div class="border-beam-wrap">
+                    <div class="border-beam-inner p-7 sm:p-10 text-center space-y-6">
+                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-4xl text-white shadow-lg">🏆</div>
+                        <h2 id="res-title" class="text-3xl font-black text-slate-800">ผลการวิเคราะห์</h2>
+                        <div class="relative w-full max-w-sm mx-auto h-72 bg-slate-50 p-4 rounded-2xl border border-slate-100 shadow-inner">
+                            <canvas id="resultRadarChart"></canvas>
+                        </div>
+                        <div class="bg-indigo-50/60 p-6 rounded-2xl text-left space-y-3 border border-indigo-100">
+                            <div class="flex justify-between border-b border-indigo-100 pb-2"><span class="font-bold text-slate-600">คะแนน Pre-test:</span> <span id="res-pre-score" class="font-black text-xl text-indigo-600">-</span></div>
+                            <div class="flex justify-between border-b border-indigo-100 pb-2"><span class="font-bold text-slate-600">คะแนน Post-test:</span> <span id="res-post-score" class="font-black text-xl text-emerald-600">-</span></div>
+                            <div class="flex justify-between border-b border-indigo-100 pb-2"><span class="font-bold text-slate-600">ระดับสมรรถนะ:</span> <span id="res-level" class="font-black text-lg text-slate-800"></span></div>
+                            <div>
+                                <span class="font-bold text-slate-600 block mb-2">บทวิเคราะห์และเส้นทางแนะนำ:</span>
+                                <div id="res-path" class="font-medium text-slate-700 bg-white p-4 rounded-xl border border-slate-100 leading-relaxed text-sm"></div>
+                            </div>
+                        </div>
+                        <div id="path-action-btn"></div>
                     </div>
                 </div>
-                <div id="path-action-btn"></div>
             </div>
         </div>
     </div>
 
     <!-- AI CHAT WIDGET -->
     <div id="ai-chat-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
-        <div id="ai-chat-box" class="hidden w-[340px] sm:w-[390px] modern-card mb-4 flex-col overflow-hidden border border-indigo-100 shadow-2xl">
-            <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold p-4 flex justify-between items-center">
+        <div id="ai-chat-box" class="hidden w-[340px] sm:w-[390px] magic-card mb-4 flex-col overflow-hidden border border-indigo-200 shadow-2xl">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold p-4 flex justify-between items-center">
                 <span class="flex items-center gap-2"><div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">🤖</div>ผู้ช่วย AI (Context-Aware)</span>
-                <button onclick="toggleChat()" class="hover:text-amber-300 text-2xl leading-none">×</button>
+                <button onclick="toggleChat()" class="hover:text-amber-300 text-2xl leading-none px-1">×</button>
             </div>
-            <div id="ai-chat-messages" class="p-4 h-[310px] overflow-y-auto flex flex-col gap-3 bg-slate-50/80">
-                <div class="bg-white text-slate-700 p-3 rounded-2xl rounded-tl-none border border-slate-100 self-start text-sm font-medium shadow-sm max-w-[88%]">
+            <div id="ai-chat-messages" class="p-4 h-[310px] overflow-y-auto flex flex-col gap-3 bg-slate-50/90">
+                <div class="bg-white text-slate-700 p-3.5 rounded-2xl rounded-tl-none border border-slate-100 self-start text-sm font-normal shadow-sm max-w-[88%] leading-relaxed">
                     สวัสดีครับ! ✨ ผมรู้จักจุดแข็ง-จุดอ่อนรายด้านของคุณแล้ว มีข้อสงสัยตรงไหน กดปุ่มลัดหรือพิมพ์ถามผมได้เลยครับ!
                 </div>
             </div>
             <div class="px-3 py-2 bg-slate-50 border-t border-slate-100 flex gap-1.5 overflow-x-auto">
-                <button onclick="sendQuickPrompt('ช่วยสรุปประเด็นสำคัญของบทเรียนที่ฉันกำลังเรียนอยู่แบบสั้นๆ')" class="shrink-0 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">💡 สรุปบทนี้</button>
-                <button onclick="sendQuickPrompt('ช่วยวางแผนการเรียนให้เหมาะกับจุดอ่อนรายด้านของฉันหน่อย')" class="shrink-0 px-3 py-1 rounded-full bg-fuchsia-50 text-fuchsia-700 text-xs font-bold hover:bg-fuchsia-100 transition">🎯 แผนเรียนส่วนตัว</button>
-                <button onclick="sendQuickPrompt('ยกตัวอย่าง Prompt ที่นำไปใช้สอนจริงในชั้นเรียนได้')" class="shrink-0 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition">🎨 ตัวอย่าง Prompt</button>
+                <button onclick="sendQuickPrompt('ช่วยสรุปประเด็นสำคัญของบทเรียนที่ฉันกำลังเรียนอยู่แบบสั้นๆ')" class="shrink-0 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">💡 สรุปบทนี้</button>
+                <button onclick="sendQuickPrompt('ช่วยวางแผนการเรียนให้เหมาะกับจุดอ่อนรายด้านของฉันหน่อย')" class="shrink-0 px-3 py-1.5 rounded-full bg-fuchsia-50 text-fuchsia-700 text-xs font-bold hover:bg-fuchsia-100 transition">🎯 แผนเรียนส่วนตัว</button>
+                <button onclick="sendQuickPrompt('ยกตัวอย่าง Prompt ที่นำไปใช้สอนจริงในชั้นเรียนได้')" class="shrink-0 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition">🎨 ตัวอย่าง Prompt</button>
             </div>
             <div class="p-3 bg-white border-t border-slate-100 flex gap-2 items-center">
-                <input type="text" id="ai-chat-input" placeholder="พิมพ์คำถามที่นี่..." class="flex-1 px-4 py-2 rounded-full border border-slate-200 focus:outline-none focus:border-indigo-500 bg-slate-50 text-sm" onkeypress="if(event.key === 'Enter') sendChatMessage()">
-                <button onclick="sendChatMessage()" class="w-10 h-10 rounded-full bg-indigo-500 text-white flex items-center justify-center hover:bg-indigo-600 transition shadow-md">➤</button>
+                <input type="text" id="ai-chat-input" placeholder="พิมพ์คำถามที่นี่..." class="flex-1 px-4 py-2.5 rounded-full border border-slate-200 focus:outline-none focus:border-indigo-500 bg-slate-50 text-sm" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()" class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-700 transition shadow-md shrink-0">➤</button>
             </div>
         </div>
-        <button onclick="toggleChat()" class="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-fuchsia-500 text-white flex items-center justify-center text-3xl hover:scale-110 transition-transform shadow-[0_4px_20px_rgba(99,102,241,0.5)]">💬</button>
+        <button onclick="toggleChat()" class="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-600 to-fuchsia-500 text-white flex items-center justify-center text-3xl hover:scale-110 transition-transform shadow-[0_8px_28px_rgba(79,70,229,0.5)]">💬</button>
     </div>
 
     <script>
         const GOOGLE_API_URL = "https://script.google.com/macros/s/AKfycbxhqjN5zQbJjswoLNjGVp84NzBmTlZnc8IbVUIdIM5t1DBFOCjWqL_PBP0hfrJVTCZnvg/exec";
         const SATISFACTION_SURVEY_URL = "https://forms.gle/wW8Rupd5aHG1w3fw7";
         let dbUsers = [];
+
+        // Magic UI: Mouse-tracking Spotlight for all .magic-card elements
+        document.addEventListener('mousemove', (e) => {
+            document.querySelectorAll('.magic-card').forEach(card => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // Magic UI: Number Ticker Animation
+        function animateNumber(el, target, suffix = '', decimals = 0, duration = 700) {
+            if (!el || isNaN(target)) return;
+            const start = 0;
+            const startTime = performance.now();
+            function update(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const value = start + (target - start) * eased;
+                el.innerText = (decimals > 0 ? value.toFixed(decimals) : Math.round(value)) + suffix;
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -461,7 +708,7 @@
 
         function fireConfetti() {
             if (typeof confetti === 'function') {
-                confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 }, colors: ['#4f46e5', '#ec4899', '#10b981', '#f59e0b'] });
+                confetti({ particleCount: 95, spread: 78, origin: { y: 0.65 }, colors: ['#4f46e5', '#ec4899', '#10b981', '#f59e0b'] });
             }
         }
 
@@ -486,7 +733,7 @@
 
         function formatChatMarkdown(text) {
             return text
-                .replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
                 .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
                 .replace(/\*(.*?)\*/g, '<em>$1</em>')
                 .replace(/^\s*[-*]\s+(.*)$/gm, '<div class="pl-3">• $1</div>')
@@ -712,7 +959,6 @@
             return 'basic';
         }
 
-        // เรียงลำดับบทเรียน 1-5 จาก "ด้านที่อ่อนที่สุด -> เก่งที่สุด"
         function getPersonalizedCourseOrder() {
             const intro = courseData.find(c => c.id === 0);
             const lessons = courseData.filter(c => c.id > 0);
@@ -723,7 +969,7 @@
             const sortedLessons = [...lessons].sort((a, b) => {
                 const pctA = stats[a.domain]?.pct ?? 0;
                 const pctB = stats[b.domain]?.pct ?? 0;
-                if (pctA !== pctB) return pctA - pctB; // อ่อนกว่าขึ้นก่อน
+                if (pctA !== pctB) return pctA - pctB;
                 return a.id - b.id;
             });
             return [intro, ...sortedLessons];
@@ -796,24 +1042,24 @@
             const savedComp = localStorage.getItem('adaptive_completed_' + id);
             if (savedComp) { JSON.parse(savedComp).forEach(val => completedLessons.add(val)); }
 
-            // เปลี่ยนสีธีมแบนเนอร์ตามระดับสมรรถนะ
             const hero = document.getElementById('dashboard-hero');
             const lvlBadge = document.getElementById('student-level-badge');
             if (hero && lvlBadge) {
+                const baseHero = "magic-card p-7 md:p-10 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none relative overflow-hidden transition-all duration-500 ";
                 if (window.userLevel === "ระดับพื้นฐาน") {
-                    hero.className = "modern-card p-8 md:p-10 bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none relative overflow-hidden transition-all duration-500";
+                    hero.className = baseHero + "bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600";
                     lvlBadge.innerText = "🌱 ระดับพื้นฐาน";
                     lvlBadge.classList.remove('hidden');
                 } else if (window.userLevel === "ระดับปานกลาง") {
-                    hero.className = "modern-card p-8 md:p-10 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none relative overflow-hidden transition-all duration-500";
+                    hero.className = baseHero + "bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600";
                     lvlBadge.innerText = "⚡ ระดับปานกลาง";
                     lvlBadge.classList.remove('hidden');
                 } else if (window.userLevel === "ระดับสูง") {
-                    hero.className = "modern-card p-8 md:p-10 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none relative overflow-hidden transition-all duration-500";
+                    hero.className = baseHero + "bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500";
                     lvlBadge.innerText = "👑 ระดับสูง (Fast-track)";
                     lvlBadge.classList.remove('hidden');
                 } else {
-                    hero.className = "modern-card p-8 md:p-10 bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white flex flex-col md:flex-row justify-between items-center gap-6 border-none relative overflow-hidden transition-all duration-500";
+                    hero.className = baseHero + "bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600";
                     lvlBadge.classList.add('hidden');
                 }
             }
@@ -821,12 +1067,12 @@
             const btnArea = document.getElementById('dashboard-action-btn');
             let html = "";
             if (window.userLevel !== "-") {
-                html += `<button onclick="showResultOnly()" class="bg-white text-indigo-700 font-bold px-6 py-3 rounded-full text-sm shadow hover:bg-indigo-50 transition">📊 ดูผลวิเคราะห์ / กราฟ</button>`;
+                html += `<button onclick="showResultOnly()" class="bg-white text-indigo-700 font-bold px-5 py-2.5 rounded-full text-sm shadow hover:bg-indigo-50 transition min-h-[42px]">📊 ดูผลวิเคราะห์ / กราฟ</button>`;
             } else {
-                html += `<button onclick="startTest('pre')" class="bg-amber-400 text-slate-900 font-black px-6 py-3 rounded-full text-sm shadow hover:bg-amber-300 transition">✍️ ทำแบบทดสอบก่อนเรียน (Pre-test)</button>`;
+                html += `<button onclick="startTest('pre')" class="bg-amber-400 text-slate-900 font-black px-5 py-2.5 rounded-full text-sm shadow hover:bg-amber-300 transition min-h-[42px]">✍️ ทำ Pre-test</button>`;
             }
-            html += `<button onclick="startTest('post')" class="bg-emerald-400 text-slate-900 font-black px-6 py-3 rounded-full text-sm shadow hover:bg-emerald-300 transition">🎯 ทำแบบทดสอบหลังเรียน (Post-test)</button>`;
-            html += `<a href="${SATISFACTION_SURVEY_URL}" target="_blank" rel="noopener noreferrer" class="bg-amber-100 text-amber-900 font-black px-6 py-3 rounded-full text-sm shadow hover:bg-amber-200 transition inline-flex items-center gap-2">📋 แบบสอบถามความพึงพอใจ</a>`;
+            html += `<button onclick="startTest('post')" class="bg-emerald-400 text-slate-900 font-black px-5 py-2.5 rounded-full text-sm shadow hover:bg-emerald-300 transition min-h-[42px]">🎯 ทำ Post-test</button>`;
+            html += `<a href="${SATISFACTION_SURVEY_URL}" target="_blank" rel="noopener noreferrer" class="bg-white/20 backdrop-blur-md border border-white/30 text-white font-bold px-5 py-2.5 rounded-full text-sm hover:bg-white/30 transition inline-flex items-center gap-1.5 min-h-[42px]">📋 แบบสอบถามความพึงพอใจ</a>`;
             btnArea.innerHTML = html;
         }
 
@@ -961,10 +1207,10 @@
                 if (viewName === 'test') renderQuestion();
                 if (viewName === 'dashboard') updateProgressUI();
             }
-            window.scrollTo(0, 0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // --- วาดโซน Visual Journey Map + Competency Bars + Spotlight ---
+        // --- Visual Journey Map + Competency Bars + Spotlight ---
         function renderAdaptiveJourney() {
             const hasPreTest = window.userLevel !== "-" && window.preDomains;
             const ordered = getPersonalizedCourseOrder();
@@ -973,10 +1219,8 @@
             const barsEl = document.getElementById('competency-bars');
             const spotEl = document.getElementById('spotlight-action-card');
 
-            // หาบทถัดไปที่ยังไม่ผ่าน
             const nextLesson = ordered.find(c => !completedLessons.has(c.id)) || null;
 
-            // 1) วาด Journey Stepper
             let stepperHtml = '';
             ordered.forEach((c, idx) => {
                 const isDone = completedLessons.has(c.id);
@@ -990,21 +1234,21 @@
 
                 if (isDone) {
                     circleClass = 'bg-emerald-500 text-white border-emerald-200';
-                    subTag = '<span class="text-[10px] font-bold text-emerald-600">✓ ผ่านแล้ว</span>';
+                    subTag = '<span class="text-[11px] font-bold text-emerald-600">✓ ผ่านแล้ว</span>';
                 } else if (!hasPreTest && c.id > 0) {
                     circleClass = 'bg-slate-100 text-slate-400 border-slate-200';
-                    subTag = '<span class="text-[10px] font-bold text-slate-400">🔒 ล็อก</span>';
+                    subTag = '<span class="text-[11px] font-bold text-slate-400">🔒 ล็อก</span>';
                 } else if (isNext) {
                     circleClass = 'bg-indigo-600 text-white border-indigo-200 node-pulse scale-110';
-                    subTag = '<span class="text-[10px] font-black text-indigo-600">📍 เป้าหมายถัดไป</span>';
+                    subTag = '<span class="text-[11px] font-black text-indigo-600">📍 เป้าหมายถัดไป</span>';
                 } else if (c.id > 0) {
-                    if (dLvl === 'basic') { circleClass = 'bg-rose-500 text-white border-rose-200'; subTag = '<span class="text-[10px] font-bold text-rose-600">🔥 ต้องเน้น</span>'; }
-                    else if (dLvl === 'medium') { circleClass = 'bg-amber-400 text-slate-900 border-amber-200'; subTag = '<span class="text-[10px] font-bold text-amber-600">⚡ ต่อยอด</span>'; }
-                    else { circleClass = 'bg-sky-400 text-white border-sky-200'; subTag = '<span class="text-[10px] font-bold text-sky-600">✨ แน่นแล้ว</span>'; }
+                    if (dLvl === 'basic') { circleClass = 'bg-rose-500 text-white border-rose-200'; subTag = '<span class="text-[11px] font-bold text-rose-600">🔥 ต้องเน้น</span>'; }
+                    else if (dLvl === 'medium') { circleClass = 'bg-amber-400 text-slate-900 border-amber-200'; subTag = '<span class="text-[11px] font-bold text-amber-600">⚡ ต่อยอด</span>'; }
+                    else { circleClass = 'bg-sky-400 text-white border-sky-200'; subTag = '<span class="text-[11px] font-bold text-sky-600">✨ แน่นแล้ว</span>'; }
                 }
 
                 stepperHtml += `
-                    <div onclick="switchView('lesson-${c.id}')" class="flex flex-col items-center cursor-pointer group min-w-[78px]">
+                    <div onclick="switchView('lesson-${c.id}')" class="flex flex-col items-center cursor-pointer group min-w-[82px]">
                         <div class="w-12 h-12 rounded-full border-4 flex items-center justify-center font-black text-sm transition-transform group-hover:scale-110 ${circleClass}">
                             ${isDone ? '✓' : (c.id === 0 ? 'เริ่ม' : 'บ.' + c.id)}
                         </div>
@@ -1013,26 +1257,24 @@
                     </div>
                 `;
                 if (idx < ordered.length - 1) {
-                    const lineCol = isDone ? 'bg-emerald-400' : 'bg-slate-200';
+                    const lineCol = isDone ? 'bg-gradient-to-r from-emerald-400 to-teal-400' : 'bg-slate-200';
                     stepperHtml += `<div class="flex-1 h-1.5 rounded-full ${lineCol} min-w-[20px] -mt-6"></div>`;
                 }
             });
 
-            // จุดสุดท้าย: เกียรติบัตร
             const allDone = completedLessons.size === courseData.length;
             stepperHtml += `<div class="flex-1 h-1.5 rounded-full ${allDone ? 'bg-amber-400' : 'bg-slate-200'} min-w-[20px] -mt-6"></div>`;
             stepperHtml += `
-                <div onclick="${allDone ? 'downloadCertificate()' : ''}" class="flex flex-col items-center ${allDone ? 'cursor-pointer' : 'opacity-60'} min-w-[78px]">
+                <div onclick="${allDone ? 'downloadCertificate()' : ''}" class="flex flex-col items-center ${allDone ? 'cursor-pointer' : 'opacity-60'} min-w-[82px]">
                     <div class="w-12 h-12 rounded-full border-4 flex items-center justify-center text-xl ${allDone ? 'bg-amber-400 text-white border-amber-200 node-pulse' : 'bg-slate-100 text-slate-400 border-slate-200'}">🎓</div>
                     <span class="text-xs font-bold text-slate-700 mt-2">เกียรติบัตร</span>
-                    <span class="text-[10px] font-bold ${allDone ? 'text-amber-600' : 'text-slate-400'}">${allDone ? 'รับได้เลย!' : '100%'}</span>
+                    <span class="text-[11px] font-bold ${allDone ? 'text-amber-600' : 'text-slate-400'}">${allDone ? 'รับได้เลย!' : '100%'}</span>
                 </div>
             `;
             stepperEl.innerHTML = stepperHtml;
 
-            // 2) วาดแถบพลัง 3 ด้าน (Competency Bars)
             if (!hasPreTest) {
-                barsEl.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อปลดล็อกการวิเคราะห์สมรรถนะ 3 ด้านครับ</p>`;
+                barsEl.innerHTML = `<p class="text-xs text-slate-500 py-5 text-center leading-relaxed">ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อปลดล็อกการวิเคราะห์สมรรถนะ 3 ด้านครับ</p>`;
             } else {
                 const list = [stats.basic, stats.usage, stats.creative];
                 barsEl.innerHTML = list.map(d => {
@@ -1040,60 +1282,55 @@
                     const txtCol = d.pct >= 80 ? 'text-emerald-700' : (d.pct >= 50 ? 'text-amber-700' : 'text-rose-700');
                     const tag = d.pct >= 80 ? 'แข็งแกร่ง' : (d.pct >= 50 ? 'ปานกลาง' : 'ควรเสริม');
                     return `
-                        <div class="space-y-1">
+                        <div class="space-y-1.5">
                             <div class="flex justify-between text-xs font-bold">
                                 <span class="text-slate-700">${d.name}</span>
                                 <span class="${txtCol}">${d.pct}% (${tag})</span>
                             </div>
-                            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div class="w-full bg-slate-200/80 h-2.5 rounded-full overflow-hidden">
                                 <div class="${barCol} h-full rounded-full transition-all duration-700" style="width:${d.pct}%"></div>
                             </div>
                         </div>`;
                 }).join('');
             }
 
-            // 3) วาด Spotlight Action Card
             if (!hasPreTest) {
-                spotEl.className = "md:col-span-7 rounded-2xl p-5 border-2 bg-amber-50/70 border-amber-200 flex flex-col justify-between gap-4";
                 spotEl.innerHTML = `
                     <div>
-                        <span class="text-xs font-black text-amber-800 bg-amber-200/70 px-3 py-1 rounded-full">🎯 ภารกิจแรกของคุณ</span>
-                        <h4 class="text-lg font-black text-slate-800 mt-2">ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อสร้างเส้นทางเฉพาะตัว</h4>
-                        <p class="text-sm text-slate-600 mt-1">ระบบจะวิเคราะห์จุดแข็ง-จุดอ่อนทั้ง 3 ด้าน แล้วจัดเรียงลำดับบทเรียนและตัวช่วยให้เหมาะกับคุณทันทีครับ</p>
+                        <span class="text-xs font-black text-amber-800 bg-amber-100 px-3 py-1 rounded-full">🎯 ภารกิจแรกของคุณ</span>
+                        <h4 class="text-lg font-black text-slate-800 mt-2.5">ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อสร้างเส้นทางเฉพาะตัว</h4>
+                        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">ระบบจะวิเคราะห์จุดแข็ง-จุดอ่อนทั้ง 3 ด้าน แล้วจัดเรียงลำดับบทเรียนและตัวช่วยให้เหมาะกับคุณทันทีครับ</p>
                     </div>
-                    <button onclick="startTest('pre')" class="px-6 py-3 modern-btn font-bold text-sm self-start">✍️ เริ่มทำ Pre-test เลย</button>
+                    <button onclick="startTest('pre')" class="px-6 py-3 shimmer-btn font-bold text-sm self-start min-h-[44px]">✍️ เริ่มทำ Pre-test เลย</button>
                 `;
             } else if (allDone) {
-                spotEl.className = "md:col-span-7 rounded-2xl p-5 border-2 bg-emerald-50/80 border-emerald-200 flex flex-col justify-between gap-4";
                 spotEl.innerHTML = `
                     <div>
-                        <span class="text-xs font-black text-emerald-800 bg-emerald-200/70 px-3 py-1 rounded-full">🏆 พิชิตครบทุกบทเรียนแล้ว!</span>
-                        <h4 class="text-lg font-black text-slate-800 mt-2">ยอดเยี่ยมมากครับ คุณ${currentUserName}!</h4>
-                        <p class="text-sm text-slate-600 mt-1">คุณผ่านเกณฑ์ 80% ครบทุกบทเรียนแล้ว อย่าลืมทำแบบทดสอบหลังเรียน (Post-test) และรับเกียรติบัตรนะครับ</p>
+                        <span class="text-xs font-black text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">🏆 พิชิตครบทุกบทเรียนแล้ว!</span>
+                        <h4 class="text-lg font-black text-slate-800 mt-2.5">ยอดเยี่ยมมากครับ คุณ${currentUserName}!</h4>
+                        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">คุณผ่านเกณฑ์ 80% ครบทุกบทเรียนแล้ว อย่าลืมทำแบบทดสอบหลังเรียน (Post-test) และรับเกียรติบัตรนะครับ</p>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="startTest('post')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-bold text-sm shadow transition">🎯 ทำ Post-test</button>
-                        <button onclick="downloadCertificate()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-full font-bold text-sm shadow transition">🎓 ดาวน์โหลดเกียรติบัตร</button>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="startTest('post')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-bold text-sm shadow transition min-h-[44px]">🎯 ทำ Post-test</button>
+                        <button onclick="downloadCertificate()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-full font-bold text-sm shadow transition min-h-[44px]">🎓 ดาวน์โหลดเกียรติบัตร</button>
                     </div>
                 `;
             } else {
                 const arr = [stats.basic, stats.usage, stats.creative].sort((a, b) => a.pct - b.pct);
                 const weakest = arr[0], strongest = arr[2];
-                spotEl.className = "md:col-span-7 rounded-2xl p-5 border-2 bg-indigo-50/70 border-indigo-200 flex flex-col justify-between gap-4";
                 spotEl.innerHTML = `
                     <div>
-                        <span class="text-xs font-black text-indigo-800 bg-indigo-200/70 px-3 py-1 rounded-full">📍 ภารกิจถัดไปตามเส้นทางของคุณ</span>
-                        <h4 class="text-lg font-black text-slate-800 mt-2">${nextLesson.badge}: ${nextLesson.title}</h4>
-                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                        <span class="text-xs font-black text-indigo-800 bg-indigo-100 px-3 py-1 rounded-full">📍 ภารกิจถัดไปตามเส้นทางของคุณ</span>
+                        <h4 class="text-lg font-black text-slate-800 mt-2.5">${nextLesson.badge}: ${nextLesson.title}</h4>
+                        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
                             จุดแข็งของคุณคือ <b>${strongest.name} (${strongest.pct}%)</b> แต่ควรเสริม <b>${weakest.name} (${weakest.pct}%)</b> ระบบจึงจัดลำดับให้คุณโฟกัสบทนี้ก่อนครับ
                         </p>
                     </div>
-                    <button onclick="switchView('lesson-${nextLesson.id}')" class="px-6 py-3 modern-btn font-bold text-sm self-start">🚀 ลุย${nextLesson.badge} เลย</button>
+                    <button onclick="switchView('lesson-${nextLesson.id}')" class="px-6 py-3 shimmer-btn font-bold text-sm self-start min-h-[44px]">🚀 ลุย${nextLesson.badge} เลย</button>
                 `;
             }
         }
 
-        // --- วาดรายการบทเรียน (เรียงตามเส้นทางเฉพาะตัว + แถบสีด้านซ้าย) ---
         function renderDynamicCourseList() {
             const container = document.getElementById('course-list-container');
             const ordered = getPersonalizedCourseOrder();
@@ -1127,7 +1364,7 @@
                     }
                 }
 
-                const nextRing = isNext ? 'ring-2 ring-indigo-400 bg-indigo-50/30' : 'bg-white';
+                const nextRing = isNext ? 'ring-2 ring-indigo-500/80 bg-indigo-50/40' : 'bg-white';
                 const nextBadge = isNext ? `<span class="text-xs font-black bg-indigo-600 text-white px-2.5 py-0.5 rounded-full">⭐ แนะนำลำดับถัดไป</span>` : '';
 
                 let qBadgeHtml = '';
@@ -1138,11 +1375,11 @@
                 }
 
                 const btnHtml = isLocked
-                    ? `<button disabled class="px-4 py-2 bg-slate-100 text-slate-400 border border-slate-200 rounded-full text-sm font-bold shrink-0 cursor-not-allowed">🔒 ทำ Pre-test ก่อน</button>`
-                    : `<button onclick="switchView('lesson-${c.id}')" class="px-5 py-2 ${isNext ? 'modern-btn' : 'modern-btn-outline'} text-sm font-bold shrink-0">${isDone ? 'ทบทวน' : 'เข้าเรียน'}</button>`;
+                    ? `<button disabled class="px-4 py-2 bg-slate-100 text-slate-400 border border-slate-200 rounded-full text-sm font-bold shrink-0 cursor-not-allowed min-h-[40px]">🔒 ทำ Pre-test ก่อน</button>`
+                    : `<button onclick="switchView('lesson-${c.id}')" class="px-5 py-2 ${isNext ? 'shimmer-btn' : 'modern-btn-outline'} text-sm font-bold shrink-0 min-h-[40px]">${isDone ? 'ทบทวน' : 'เข้าเรียน'}</button>`;
 
                 container.innerHTML += `
-                    <div class="p-4 border border-slate-100 border-l-4 ${borderCol} rounded-xl hover:shadow-md transition-all flex justify-between items-center gap-3 ${nextRing}">
+                    <div class="p-4 border border-slate-200/80 border-l-4 ${borderCol} rounded-2xl hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col sm:flex-row justify-between sm:items-center gap-3 ${nextRing}">
                         <div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${c.badge}</span>
@@ -1150,7 +1387,7 @@
                                 ${tagHtml}
                                 ${qBadgeHtml}
                             </div>
-                            <h4 class="font-bold text-slate-800 mt-1.5 text-base">${c.title}</h4>
+                            <h4 class="font-bold text-slate-800 mt-1.5 text-base leading-snug">${c.title}</h4>
                         </div>
                         ${btnHtml}
                     </div>`;
@@ -1173,7 +1410,6 @@
             if (lesson.docUrl) { docBtn.href = lesson.docUrl; docBtn.classList.remove('hidden'); }
             else { docBtn.classList.add('hidden'); }
 
-            // Domain-Based Personalized Scaffolding (ปรับตามคะแนนของด้านนั้นๆ + เรียกชื่อจริง)
             const scafBox = document.getElementById('lesson-scaffolding-box');
             if (lesson.scaffolding && window.userLevel !== "-" && window.preDomains) {
                 const stats = getDomainStats();
@@ -1185,7 +1421,7 @@
                 if (dLvl === 'basic') {
                     header = `🌱 ตัวช่วยปูพื้นฐานสำหรับ คุณ${studentName} (${dInfo.name}: ${dInfo.pct}%)`;
                     text = lesson.scaffolding.basic;
-                    style = "bg-rose-50/70 border-rose-200 text-rose-950";
+                    style = "bg-rose-50/80 border-rose-200 text-rose-950";
                 } else if (dLvl === 'medium') {
                     header = `⚡ แนวทางพัฒนาต่อยอดสำหรับ คุณ${studentName} (${dInfo.name}: ${dInfo.pct}%)`;
                     text = lesson.scaffolding.medium;
@@ -1195,7 +1431,7 @@
                     text = lesson.scaffolding.high;
                     style = "bg-sky-50/80 border-sky-200 text-sky-950";
                 }
-                scafBox.className = `p-5 rounded-2xl border-2 text-sm md:text-base leading-relaxed space-y-1.5 ${style}`;
+                scafBox.className = `p-5 rounded-2xl border-2 text-sm md:text-base leading-[1.75] space-y-1.5 ${style}`;
                 scafBox.innerHTML = `<div class="font-black">${header}</div><div>${text}</div>`;
                 scafBox.classList.remove('hidden');
             } else {
@@ -1214,15 +1450,15 @@
                 qContainer.innerHTML = '';
                 lesson.quiz.forEach((item, qIdx) => {
                     let optsHtml = item.options.map((opt, oIdx) => `
-                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer bg-white transition">
-                            <input type="radio" name="lquiz-${qIdx}" value="${oIdx}" ${isPassed ? 'disabled' : ''} class="w-4 h-4 accent-indigo-600">
-                            <span class="text-sm md:text-base text-slate-700">${opt}</span>
+                        <label class="quiz-option-card flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer bg-white transition min-h-[48px]">
+                            <input type="radio" name="lquiz-${qIdx}" value="${oIdx}" ${isPassed ? 'disabled' : ''} class="w-4 h-4 accent-indigo-600 shrink-0">
+                            <span class="text-sm md:text-base text-slate-700 leading-relaxed">${opt}</span>
                         </label>
                     `).join('');
                     qContainer.innerHTML += `
-                        <div class="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-3">
-                            <p class="font-bold text-slate-800">${item.q}</p>
-                            <div class="space-y-2">${optsHtml}</div>
+                        <div class="p-5 bg-slate-50/90 rounded-2xl border border-slate-200/70 space-y-3">
+                            <p class="font-bold text-slate-800 leading-relaxed">${item.q}</p>
+                            <div class="space-y-2.5">${optsHtml}</div>
                         </div>`;
                 });
 
@@ -1320,8 +1556,16 @@
         function updateProgressUI() {
             const percent = Math.round((completedLessons.size / courseData.length) * 100);
             document.getElementById('overall-progress-bar').style.width = percent + '%';
-            document.getElementById('overall-progress-text').innerText = percent + '%';
+            animateNumber(document.getElementById('overall-progress-text'), percent, '%', 0, 750);
             document.getElementById('overall-progress-count').innerText = `${completedLessons.size}/${courseData.length}`;
+
+            // Magic UI: Animated Circular Progress Ring
+            const ring = document.getElementById('circular-progress-ring');
+            if (ring) {
+                const circumference = 2 * Math.PI * 52;
+                const offset = circumference - (percent / 100) * circumference;
+                ring.style.strokeDashoffset = offset;
+            }
 
             const rankBadge = document.getElementById('student-rank-badge');
             if (rankBadge) {
@@ -1335,11 +1579,11 @@
                 if (percent === 100) {
                     certBtn.disabled = false;
                     certBtn.innerText = "🎓 ดาวน์โหลดเกียรติบัตร (PNG)";
-                    certBtn.className = "w-full py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 cursor-pointer";
+                    certBtn.className = "w-full py-3.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 cursor-pointer";
                 } else {
                     certBtn.disabled = true;
                     certBtn.innerText = `🎓 รับเกียรติบัตร (อีก ${courseData.length - completedLessons.size} บท)`;
-                    certBtn.className = "w-full py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-slate-100 text-slate-400 cursor-not-allowed";
+                    certBtn.className = "w-full py-3.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 bg-slate-100 text-slate-400 cursor-not-allowed";
                 }
             }
 
@@ -1382,7 +1626,7 @@
             if (studentDonutChart) studentDonutChart.destroy();
             studentDonutChart = new Chart(ctxDonut, {
                 type: 'doughnut',
-                data: { labels: ['ผ่านเกณฑ์แล้ว', 'ยังไม่ผ่าน'], datasets: [{ data: [completed, remaining], backgroundColor: ['#34d399', '#f1f5f9'], borderWidth: 0 }] },
+                data: { labels: ['ผ่านเกณฑ์แล้ว', 'ยังไม่ผ่าน'], datasets: [{ data: [completed, remaining], backgroundColor: ['#10b981', '#e2e8f0'], borderWidth: 0 }] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, cutout: '72%' }
             });
 
@@ -1391,7 +1635,7 @@
             if (studentBarChart) studentBarChart.destroy();
             studentBarChart = new Chart(ctxBar, {
                 type: 'bar',
-                data: { labels: ['บท 1', 'บท 2', 'บท 3', 'บท 4', 'บท 5'], datasets: [{ label: 'คะแนนครั้งแรก', data: realScores, backgroundColor: '#818cf8', borderRadius: 6 }] },
+                data: { labels: ['บท 1', 'บท 2', 'บท 3', 'บท 4', 'บท 5'], datasets: [{ label: 'คะแนนครั้งแรก', data: realScores, backgroundColor: '#6366f1', borderRadius: 8 }] },
                 options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 5, ticks: { stepSize: 1 } }, x: { grid: { display: false } } }, plugins: { legend: { display: false } } }
             });
         }
@@ -1431,7 +1675,7 @@
             const box = document.getElementById('options-box'); box.innerHTML = '';
             item.options.forEach((opt, idx) => {
                 const isSel = userAnswers[curQ] === idx;
-                box.innerHTML += `<button onclick="userAnswers[${curQ}]=${idx}; renderQuestion();" class="w-full text-left p-4 text-sm md:text-base font-medium rounded-xl border ${isSel ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'} transition-all">${opt}</button>`;
+                box.innerHTML += `<button onclick="userAnswers[${curQ}]=${idx}; renderQuestion();" class="w-full text-left p-4 text-sm md:text-base font-medium rounded-xl border min-h-[52px] ${isSel ? 'border-indigo-500 bg-indigo-50 text-indigo-800 ring-2 ring-indigo-500/20 shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-slate-50'} transition-all">${opt}</button>`;
             });
             const btnNext = document.getElementById('btn-next');
             if (curQ === questions.length - 1) { btnNext.innerText = "ส่งคำตอบเลย!"; btnNext.onclick = calculateResult; }
@@ -1469,13 +1713,13 @@
                 document.getElementById('path-action-btn').innerHTML = `
                     <div class="flex flex-col sm:flex-row gap-3">
                         <button onclick="switchView('dashboard')" class="flex-1 px-6 py-4 modern-btn-outline font-bold text-base">🗺️ ดูแผนที่เส้นทางบนแดชบอร์ด</button>
-                        <button onclick="switchView('lesson-${firstLesson.id}')" class="flex-1 px-6 py-4 modern-btn font-bold text-base">🚀 เริ่มเรียน${firstLesson.badge} ทันที</button>
+                        <button onclick="switchView('lesson-${firstLesson.id}')" class="flex-1 px-6 py-4 shimmer-btn font-bold text-base">🚀 เริ่มเรียน${firstLesson.badge} ทันที</button>
                     </div>`;
             } else {
                 window.postScore = score; window.postDomains = radarArr;
                 document.getElementById('path-action-btn').innerHTML = `
                     <div class="flex flex-col sm:flex-row gap-3">
-                        <a href="${SATISFACTION_SURVEY_URL}" target="_blank" rel="noopener noreferrer" class="flex-1 px-8 py-4 modern-btn font-bold text-lg text-center">📋 ทำแบบสอบถามความพึงพอใจ</a>
+                        <a href="${SATISFACTION_SURVEY_URL}" target="_blank" rel="noopener noreferrer" class="flex-1 px-8 py-4 shimmer-btn font-bold text-lg text-center">📋 ทำแบบสอบถามความพึงพอใจ</a>
                         <button onclick="switchView('dashboard')" class="flex-1 px-8 py-4 modern-btn-outline font-bold text-lg">กลับหน้าแดชบอร์ด/หน้าหลัก</button>
                     </div>`;
             }
@@ -1504,23 +1748,28 @@
                     if (u.postScore !== "" && u.postScore !== undefined) { sumPost += parseInt(u.postScore) || 0; postCount++; }
                     if (u.progress == 100) completedUsers++;
                 });
-                document.getElementById('admin-total-users').innerText = total;
-                document.getElementById('admin-avg-score').innerText = total > 0 ? (sumPre / total).toFixed(1) : 0;
-                document.getElementById('admin-avg-post').innerText = postCount > 0 ? (sumPost / postCount).toFixed(1) : "-";
-                document.getElementById('admin-completion').innerText = (total > 0 ? Math.round((completedUsers / total) * 100) : 0) + "%";
+
+                animateNumber(document.getElementById('admin-total-users'), total, '', 0);
+                animateNumber(document.getElementById('admin-avg-score'), total > 0 ? (sumPre / total) : 0, '', 1);
+                if (postCount > 0) {
+                    animateNumber(document.getElementById('admin-avg-post'), sumPost / postCount, '', 1);
+                } else {
+                    document.getElementById('admin-avg-post').innerText = "-";
+                }
+                animateNumber(document.getElementById('admin-completion'), total > 0 ? Math.round((completedUsers / total) * 100) : 0, '%', 0);
 
                 tbody.innerHTML = total === 0 ? '<tr><td colspan="7" class="text-center p-6 text-slate-400">ยังไม่มีข้อมูล</td></tr>' : '';
                 dbUsers.forEach(u => {
                     const qStr = [u.quiz1, u.quiz2, u.quiz3, u.quiz4, u.quiz5].map(v => (v !== "" && v !== undefined) ? v : "-").join(" / ");
                     tbody.innerHTML += `
-                        <tr class="hover:bg-slate-50 transition">
+                        <tr class="hover:bg-indigo-50/40 transition">
                             <td class="p-4 font-medium text-slate-800">${u.id}</td>
                             <td class="p-4 font-bold text-indigo-600">${u.name}</td>
                             <td class="p-4 text-center font-bold">${u.score}/${questions.length}</td>
                             <td class="p-4 text-center text-xs font-bold text-slate-600">${qStr}</td>
                             <td class="p-4 text-xs text-slate-600">${u.retryLog || '-'}</td>
                             <td class="p-4 text-center font-bold text-emerald-600">${(u.postScore !== "" && u.postScore !== undefined) ? u.postScore + '/' + questions.length : '-'}</td>
-                            <td class="p-4"><div class="flex items-center gap-2"><div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-emerald-400 h-full" style="width:${u.progress}%"></div></div><span class="font-bold text-xs">${u.progress}%</span></div></td>
+                            <td class="p-4"><div class="flex items-center gap-2"><div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full" style="width:${u.progress}%"></div></div><span class="font-bold text-xs">${u.progress}%</span></div></td>
                         </tr>`;
                 });
             } catch (e) { tbody.innerHTML = '<tr><td colspan="7" class="text-center p-6 text-rose-500 font-bold">❌ โหลดข้อมูลล้มเหลว</td></tr>'; }
