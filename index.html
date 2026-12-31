@@ -17,7 +17,6 @@
             --cream-card: #ffffff;
             --cream-border: #e8e2d6;
             --ink: #16181d;
-            --ink-muted: #5a6270;
             --sun-yellow: #facc15;
         }
 
@@ -29,18 +28,14 @@
             line-height: 1.7;
         }
 
-        .font-mono-label {
-            font-family: 'Space Mono', 'Kanit', monospace;
-        }
+        .font-mono-label { font-family: 'Space Mono', 'Kanit', monospace; }
 
-        /* Subtle paper grain on cream pages */
         .cream-texture {
             background-color: var(--cream-bg);
             background-image: radial-gradient(rgba(30, 94, 199, 0.06) 1px, transparent 1px);
             background-size: 26px 26px;
         }
 
-        /* Sky & Clouds Hero Background */
         .sky-hero-bg {
             background: linear-gradient(180deg, #1b57bd 0%, #2c72dd 48%, #5ca0f6 82%, #a8cef9 100%);
             position: relative;
@@ -49,6 +44,12 @@
 
         .sky-banner-bg {
             background: linear-gradient(135deg, #1d5bc4 0%, #2f77e3 55%, #5ba1f7 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sky-map-canvas {
+            background: linear-gradient(180deg, #1e5ec7 0%, #3b82f6 52%, #93c5fd 100%);
             position: relative;
             overflow: hidden;
         }
@@ -63,28 +64,32 @@
         }
         @keyframes planeFloat {
             0%, 100% { transform: translateY(0px) rotate(-6deg); }
-            50% { transform: translateY(-14px) rotate(3deg); }
+            50% { transform: translateY(-12px) rotate(4deg); }
         }
         @keyframes toastIn {
             from { opacity: 0; transform: translateX(40px) scale(0.95); }
             to { opacity: 1; transform: translateX(0) scale(1); }
         }
         @keyframes nodePulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(47, 119, 227, 0.5); }
-            50% { box-shadow: 0 0 0 11px rgba(47, 119, 227, 0); }
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+            50% { box-shadow: 0 0 0 14px rgba(250, 204, 21, 0); }
         }
         @keyframes progressSlide {
             0% { background-position: -200% 0; }
             100% { background-position: 200% 0; }
         }
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -36; }
+        }
 
         .cloud-drift { animation: cloudDrift 11s ease-in-out infinite; }
         .cloud-drift-reverse { animation: cloudDriftReverse 14s ease-in-out infinite; }
-        .plane-float { animation: planeFloat 3.4s ease-in-out infinite; }
-        .node-pulse { animation: nodePulse 2.1s infinite; }
+        .plane-float { animation: planeFloat 3s ease-in-out infinite; }
+        .node-pulse { animation: nodePulse 2s infinite; }
         .toast-item { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .flight-path-dash { animation: dashFlow 2.2s linear infinite; }
 
-        /* Editorial Cream Card with subtle Magic spotlight */
+        /* Editorial Cream Card with Magic Spotlight */
         .editorial-card {
             position: relative;
             background: var(--cream-card);
@@ -112,35 +117,32 @@
         .editorial-card:hover::before { opacity: 1; }
         .editorial-card > * { position: relative; z-index: 1; }
 
-        /* Reference Pill Buttons */
+        /* 3D Tactile Game-Style Buttons */
         .pill-btn-white {
             background: #ffffff;
             color: #16181d;
             border-radius: 9999px;
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.22);
-            transition: all 0.22s ease;
+            border: 2px solid #e2e8f0;
+            border-bottom: 4px solid #cbd5e1;
+            transition: all 0.15s ease;
         }
-        .pill-btn-white:hover {
-            transform: translateY(-2px);
-            background: #faf7f2;
-            box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.3);
-        }
+        .pill-btn-white:hover { background: #faf7f2; transform: translateY(-1px); }
+        .pill-btn-white:active { transform: translateY(2px); border-bottom-width: 2px; }
 
         .pill-btn-sky {
             background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             color: #ffffff;
             border-radius: 9999px;
-            box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.45);
-            transition: all 0.22s ease;
             border: none;
+            border-bottom: 4px solid #1e3a8a;
+            box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.45);
+            transition: all 0.15s ease;
         }
-        .pill-btn-sky:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 26px -6px rgba(37, 99, 235, 0.55);
-        }
+        .pill-btn-sky:hover { filter: brightness(1.06); transform: translateY(-1px); }
+        .pill-btn-sky:active { transform: translateY(2px); border-bottom-width: 2px; }
         .pill-btn-sky:disabled {
             background: #cbd5e1;
+            border-bottom: 4px solid #94a3b8;
             box-shadow: none;
             transform: none;
             cursor: not-allowed;
@@ -153,25 +155,27 @@
             color: #ffffff;
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             border-radius: 9999px;
-            transition: all 0.22s ease;
+            transition: all 0.2s ease;
         }
-        .pill-btn-glass:hover {
-            background: rgba(255, 255, 255, 0.28);
-            transform: translateY(-2px);
-        }
+        .pill-btn-glass:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
 
         .pill-btn-outline {
             background: #ffffff;
             color: #1e40af;
             border: 1.5px solid #d6cfc2;
+            border-bottom: 3px solid #c9c1b2;
             border-radius: 9999px;
-            transition: all 0.22s ease;
+            transition: all 0.15s ease;
         }
-        .pill-btn-outline:hover {
-            border-color: #2563eb;
-            background: #eff6ff;
-            transform: translateY(-1px);
+        .pill-btn-outline:hover { border-color: #2563eb; background: #eff6ff; transform: translateY(-1px); }
+        .pill-btn-outline:active { transform: translateY(1px); border-bottom-width: 1.5px; }
+
+        /* 3D Cloud Island Node */
+        .island-node {
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
         }
+        .island-node:hover { transform: translateY(-4px) scale(1.06); }
+        .island-node:active { transform: translateY(1px) scale(0.98); }
 
         .tab-active { border-bottom: 3px solid #2563eb; color: #1d4ed8; font-weight: 700; }
         .tab-inactive { color: #64748b; font-weight: 500; border-bottom: 3px solid transparent; }
@@ -183,13 +187,9 @@
         }
 
         .typing-cursor {
-            display: inline-block;
-            width: 3px;
-            height: 0.95em;
-            background-color: #facc15;
-            margin-left: 5px;
-            vertical-align: middle;
-            animation: pulse 1s infinite;
+            display: inline-block; width: 3px; height: 0.95em;
+            background-color: #facc15; margin-left: 5px;
+            vertical-align: middle; animation: pulse 1s infinite;
         }
 
         .quiz-option-card:has(input:checked) {
@@ -198,10 +198,7 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
 
-        .writing-vertical {
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
-        }
+        .writing-vertical { writing-mode: vertical-rl; transform: rotate(180deg); }
     </style>
 </head>
 <body class="min-h-screen cream-texture selection:bg-blue-600 selection:text-white">
@@ -209,18 +206,14 @@
     <!-- Toast Container -->
     <div id="toast-container" class="fixed top-24 right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
 
-    <!-- Floating Pill Navbar (Reference Style) -->
+    <!-- Floating Pill Navbar -->
     <header class="fixed top-4 left-0 right-0 z-40 px-4 pointer-events-none">
         <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
-            <!-- Brand Mascot Pill -->
             <button onclick="switchView(currentUserId ? 'dashboard' : 'landing')" class="pointer-events-auto flex items-center gap-2.5 bg-white/95 backdrop-blur-md border border-[#e8e2d6] pl-2 pr-4 py-1.5 rounded-full shadow-md hover:shadow-lg transition group">
-                <div class="w-9 h-9 rounded-full bg-[#2563eb] text-white flex items-center justify-center font-black text-sm tracking-tight group-hover:scale-105 transition">
-                    AI
-                </div>
+                <div class="w-9 h-9 rounded-full bg-[#2563eb] text-white flex items-center justify-center font-black text-sm tracking-tight group-hover:scale-105 transition">AI</div>
                 <span class="font-extrabold text-slate-900 text-base tracking-tight">Edu<span class="text-[#2563eb]">Adaptive</span></span>
             </button>
 
-            <!-- Center Status Pill (Visible when logged in) -->
             <div id="nav-center-pill" class="hidden md:flex pointer-events-auto items-center gap-3 bg-[#faf7f2]/95 backdrop-blur-md border border-[#e5dfd3] px-4 py-2 rounded-full shadow-md">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
                 <span class="font-mono-label text-xs font-bold text-slate-700 tracking-wide uppercase">
@@ -231,36 +224,26 @@
                 </button>
             </div>
 
-            <!-- Right Action Pills -->
             <div id="nav-menu" class="hidden pointer-events-auto items-center gap-2">
-                <button onclick="switchView('dashboard')" class="md:hidden px-3.5 py-2 rounded-full bg-white/95 border border-[#e8e2d6] text-xs font-bold text-slate-800 shadow-sm">
-                    📊 แดชบอร์ด
-                </button>
-                <button onclick="checkAdminPassword()" class="px-4 py-2 rounded-full bg-white/95 backdrop-blur-md border border-[#e8e2d6] text-xs sm:text-sm font-bold text-slate-700 hover:border-blue-500 hover:text-blue-700 shadow-sm transition">
-                    🛡️ แอดมิน
-                </button>
-                <button onclick="handleLogout()" class="px-4 py-2 rounded-full bg-[#16181d] text-white text-xs sm:text-sm font-bold hover:bg-rose-600 shadow-sm transition">
-                    ออกจากระบบ
-                </button>
+                <button onclick="switchView('dashboard')" class="md:hidden px-3.5 py-2 rounded-full bg-white/95 border border-[#e8e2d6] text-xs font-bold text-slate-800 shadow-sm">📊 แดชบอร์ด</button>
+                <button onclick="checkAdminPassword()" class="px-4 py-2 rounded-full bg-white/95 backdrop-blur-md border border-[#e8e2d6] text-xs sm:text-sm font-bold text-slate-700 hover:border-blue-500 hover:text-blue-700 shadow-sm transition">🛡️ แอดมิน</button>
+                <button onclick="handleLogout()" class="px-4 py-2 rounded-full bg-[#16181d] text-white text-xs sm:text-sm font-bold hover:bg-rose-600 shadow-sm transition">ออกจากระบบ</button>
             </div>
         </div>
     </header>
 
     <div class="w-full">
 
-        <!-- 1. LANDING PAGE (Sky & Clouds + Paper Plane Reference Style) -->
+        <!-- 1. LANDING PAGE (Sky & Clouds + Paper Plane) -->
         <div id="view-landing" class="w-full">
             <section class="sky-hero-bg min-h-screen flex flex-col justify-between pt-28 pb-16 px-5 sm:px-8 relative">
-                <!-- Drifting Background Clouds -->
                 <div class="pointer-events-none absolute top-20 right-[8%] w-48 h-16 bg-white/25 rounded-full blur-xl cloud-drift"></div>
                 <div class="pointer-events-none absolute top-44 left-[6%] w-56 h-20 bg-white/20 rounded-full blur-2xl cloud-drift-reverse"></div>
 
-                <!-- Vertical Micro Label (Left Side like Reference) -->
                 <div class="hidden lg:flex items-center gap-3 absolute left-6 top-1/2 -translate-y-1/2 text-white/75 font-mono-label text-[11px] tracking-[0.22em] uppercase writing-vertical select-none z-10">
                     PRE-TEST / ADAPTIVE PATH / AI COACH
                 </div>
 
-                <!-- Main Hero Grid -->
                 <div class="max-w-6xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
                     <div class="lg:col-span-7 text-left space-y-6">
                         <div class="inline-flex items-center gap-2.5 text-white/95 font-mono-label text-xs sm:text-sm tracking-widest uppercase">
@@ -296,20 +279,16 @@
                         </div>
                     </div>
 
-                    <!-- Right Visual: Paper Airplane + Dashed Flight Trail + Floating Preview Card -->
                     <div class="lg:col-span-5 relative flex flex-col items-center justify-center">
-                        <!-- Dashed Curved Flight Path SVG -->
                         <svg class="w-full max-w-[340px] h-auto overflow-visible" viewBox="0 0 320 260" fill="none">
-                            <path d="M 35 230 C 80 140, 175 180, 210 105 C 235 52, 275 45, 295 32" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-dasharray="5 7" stroke-linecap="round"/>
+                            <path class="flight-path-dash" d="M 35 230 C 80 140, 175 180, 210 105 C 235 52, 275 45, 295 32" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
                             <g class="plane-float" style="transform-origin: 210px 105px;">
-                                <!-- Crisp Paper Airplane -->
                                 <polygon points="236,68 182,94 205,104" fill="#ffffff" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
                                 <polygon points="236,68 205,104 212,126" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
                                 <polygon points="236,68 212,126 223,110" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
                             </g>
                         </svg>
 
-                        <!-- Floating Cream Mini Card -->
                         <div class="bg-[#faf7f2]/95 backdrop-blur-md border border-white/80 rounded-3xl p-5 shadow-2xl max-w-sm w-full -mt-6 space-y-3 text-left">
                             <div class="flex items-center justify-between">
                                 <span class="font-mono-label text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">01 / 05 MODULES</span>
@@ -322,7 +301,7 @@
                                 </div>
                                 <div class="flex items-center gap-3 text-sm font-semibold text-slate-800">
                                     <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-900 text-xs flex items-center justify-center shrink-0">2</span>
-                                    <span>จัดลำดับบทเรียน + โค้ช AI ซ่อมเสริม</span>
+                                    <span>แผนที่การบิน + โค้ช AI ซ่อมเสริม</span>
                                 </div>
                                 <div class="flex items-center gap-3 text-sm font-semibold text-slate-800">
                                     <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs flex items-center justify-center shrink-0">3</span>
@@ -333,16 +312,14 @@
                     </div>
                 </div>
 
-                <!-- Credit Pill (Bottom Left) -->
                 <div class="max-w-6xl mx-auto w-full pt-10 flex justify-between items-center relative z-20">
                     <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 backdrop-blur-md text-xs shadow-md">
                         <span class="font-mono-label text-slate-500 uppercase">By</span>
                         <span class="text-slate-900 font-extrabold">Sitthichai Tanphon</span>
                     </div>
-                    <span class="hidden sm:inline-block font-mono-label text-xs text-white/85 tracking-wider">SCROLL OR SIGN IN TO START ↓</span>
+                    <span class="hidden sm:inline-block font-mono-label text-xs text-white/85 tracking-wider">SIGN IN TO START YOUR FLIGHT ✈️</span>
                 </div>
 
-                <!-- Fluffy Layered Clouds at Bottom -->
                 <svg class="pointer-events-none absolute bottom-0 left-0 w-full h-28 sm:h-40 z-10" viewBox="0 0 1440 220" preserveAspectRatio="none">
                     <path fill="rgba(255,255,255,0.45)" d="M0,160 C90,110 170,130 250,155 C320,85 440,75 530,135 C620,65 760,70 850,140 C940,80 1090,85 1170,145 C1260,95 1370,110 1440,150 L1440,220 L0,220 Z"></path>
                     <path fill="#faf7f2" d="M0,190 C110,135 210,165 300,185 C390,120 510,125 600,175 C700,115 830,125 920,180 C1020,125 1150,130 1240,175 C1320,140 1390,155 1440,180 L1440,220 L0,220 Z"></path>
@@ -353,7 +330,7 @@
         <!-- MAIN CONTAINER FOR CREAM PAGES -->
         <div id="cream-pages-wrap" class="w-full pt-24 pb-24">
 
-            <!-- 2. หน้า AUTH (Warm Cream Editorial) -->
+            <!-- 2. หน้า AUTH -->
             <div id="view-auth" class="hidden max-w-md mx-auto px-4 mt-6">
                 <div class="editorial-card overflow-hidden">
                     <div class="flex border-b border-[#e8e2d6] bg-[#faf7f2]">
@@ -481,7 +458,6 @@
                             <p class="text-sm text-blue-100 font-medium">Username: <span id="display-student-id" class="font-mono-label text-white"></span></p>
                             <div class="flex flex-wrap gap-2.5 pt-1" id="dashboard-action-btn"></div>
                         </div>
-                        <!-- Paper Airplane Visual -->
                         <div class="hidden md:flex flex-col items-center z-10 select-none pr-4">
                             <svg class="w-24 h-24 plane-float drop-shadow-xl" viewBox="0 0 100 100" fill="none">
                                 <polygon points="88,16 14,48 45,58" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>
@@ -491,25 +467,46 @@
                         </div>
                     </div>
 
-                    <!-- Personalized Adaptive Journey Map -->
+                    <!-- 🌟 โซนแผนที่เส้นทาง (สลับโหมด: แผนที่การบินผ่านก้อนเมฆ vs เส้นทางเรียบง่าย) -->
                     <div id="adaptive-journey-section" class="editorial-card p-6 md:p-8 space-y-6">
-                        <div class="flex flex-wrap justify-between items-end gap-3 border-b border-[#efeae0] pb-4">
+                        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[#efeae0] pb-4">
                             <div>
                                 <div class="inline-flex items-center gap-2 font-mono-label text-xs font-bold text-blue-700 uppercase tracking-wider">
                                     <span class="w-2 h-2 rounded-full bg-amber-400"></span> 01 / PERSONALIZED ADAPTIVE PATH
                                 </div>
                                 <h3 class="text-2xl font-black text-slate-900 mt-1">แผนที่เส้นทางการเรียนรู้เฉพาะตัวของคุณ</h3>
                             </div>
-                            <div class="flex flex-wrap gap-2 text-xs font-bold">
-                                <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">🔴 ต้องเน้น</span>
-                                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">🟡 ต่อยอด</span>
-                                <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">🔵 พื้นฐานแน่น</span>
-                                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ผ่านแล้ว</span>
+                            <!-- Mode Switcher Pill -->
+                            <div class="inline-flex items-center p-1 rounded-full bg-[#faf7f2] border border-[#e5dfd3]">
+                                <button id="btn-map-sky" onclick="setMapMode('sky')" class="px-4 py-1.5 rounded-full text-xs font-bold transition bg-[#2563eb] text-white shadow-sm">
+                                    ✈️ แผนที่การบิน
+                                </button>
+                                <button id="btn-map-simple" onclick="setMapMode('simple')" class="px-4 py-1.5 rounded-full text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                                    🗺️ แบบเรียบง่าย
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Interactive Journey Stepper -->
-                        <div class="overflow-x-auto pb-2">
+                        <!-- MODE A: Winding Sky Map (Gamified Cloud Islands) -->
+                        <div id="journey-sky-map-wrap" class="sky-map-canvas rounded-2xl p-5 sm:p-7 border border-blue-300/40 shadow-inner">
+                            <div class="pointer-events-none absolute top-4 left-8 w-36 h-12 bg-white/20 rounded-full blur-xl cloud-drift"></div>
+                            <div class="pointer-events-none absolute bottom-6 right-10 w-44 h-14 bg-white/20 rounded-full blur-xl cloud-drift-reverse"></div>
+                            <div class="overflow-x-auto pb-2">
+                                <div id="sky-map-inner" class="relative min-w-[700px] h-[230px] mx-auto"></div>
+                            </div>
+                            <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-white/20 text-[11px] font-bold text-white/95">
+                                <span>💡 คลิกที่เกาะเมฆด่านใดก็ได้เพื่อเข้าเรียนทันที</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-2 py-0.5 rounded-full bg-rose-500/90">🔴 ต้องเน้น</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">🟡 ต่อยอด</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-sky-300 text-slate-900">🔵 พื้นฐานแน่น</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500">🟢 ผ่านแล้ว</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODE B: Simple Stepper (Original) -->
+                        <div id="journey-simple-wrap" class="hidden overflow-x-auto pb-2">
                             <div id="journey-stepper" class="flex items-center justify-between min-w-[640px] gap-2 px-2 py-3"></div>
                         </div>
 
@@ -523,16 +520,15 @@
                         </div>
                     </div>
 
-                    <!-- Progress + Reference Vertical Editorial Timeline -->
+                    <!-- Progress + Badges (ซ้าย) & Vertical Timeline (ขวา) -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        <!-- Circular Progress + Certificate -->
-                        <div class="editorial-card p-6 lg:col-span-4 flex flex-col justify-between">
+                        <div class="editorial-card p-6 lg:col-span-4 flex flex-col justify-between gap-6">
                             <div>
-                                <div class="font-mono-label text-[11px] font-bold text-slate-500 uppercase tracking-wider">02 / MASTERY PROGRESS</div>
-                                <h3 class="font-black text-xl text-slate-900 border-b border-[#efeae0] pb-3 mt-1 mb-5">ความคืบหน้าของคุณ</h3>
-                                <div class="flex flex-col items-center justify-center py-2">
-                                    <div class="relative w-44 h-44 flex items-center justify-center">
-                                        <svg class="w-44 h-44 -rotate-90" viewBox="0 0 120 120">
+                                <div class="font-mono-label text-[11px] font-bold text-slate-500 uppercase tracking-wider">02 / MASTERY & BADGES</div>
+                                <h3 class="font-black text-xl text-slate-900 border-b border-[#efeae0] pb-3 mt-1 mb-5">ความคืบหน้า & เหรียญตรา</h3>
+                                <div class="flex flex-col items-center justify-center py-1">
+                                    <div class="relative w-40 h-40 flex items-center justify-center">
+                                        <svg class="w-40 h-40 -rotate-90" viewBox="0 0 120 120">
                                             <defs>
                                                 <linearGradient id="skyRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                                                     <stop offset="0%" stop-color="#1d4ed8" />
@@ -549,18 +545,25 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="w-full bg-[#efeae0] h-2.5 rounded-full overflow-hidden mt-4">
+                                <div class="w-full bg-[#efeae0] h-2.5 rounded-full overflow-hidden mt-3">
                                     <div id="overall-progress-bar" class="progress-shimmer h-full transition-all duration-700 rounded-full" style="width: 0%;"></div>
                                 </div>
+
+                                <!-- Gamified Pilot Badges Board -->
+                                <div class="mt-6 pt-5 border-t border-[#efeae0]">
+                                    <p class="text-xs font-bold text-slate-600 mb-3">🏅 เหรียญตรานักบิน (Achievements)</p>
+                                    <div id="badges-grid" class="grid grid-cols-2 gap-2.5"></div>
+                                </div>
                             </div>
-                            <div class="mt-6 pt-4 border-t border-[#efeae0]">
+
+                            <div class="pt-4 border-t border-[#efeae0]">
                                 <button id="btn-download-cert" onclick="downloadCertificate()" disabled class="w-full py-3.5 rounded-full font-bold text-sm transition flex items-center justify-center gap-2 bg-[#efeae0] text-slate-400 cursor-not-allowed">
                                     🎓 รับเกียรติบัตร (ผ่านครบ 100%)
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Vertical Editorial Timeline Course List (Inspired by "Where I've been.") -->
+                        <!-- Vertical Editorial Timeline Course List -->
                         <div class="editorial-card p-6 md:p-8 lg:col-span-8">
                             <div class="flex flex-wrap justify-between items-end gap-2 border-b border-[#efeae0] pb-4 mb-6">
                                 <div>
@@ -569,19 +572,50 @@
                                 </div>
                                 <span class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">เกณฑ์ผ่านบทละ ≥ 80% (4/5)</span>
                             </div>
-                            <div id="course-list-container" class="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-3 before:bottom-3 before:w-[2px] before:bg-[#e5dfd3]"></div>
+                            <div id="course-list-container" class="relative pl-6 sm:pl-8 space-y-4 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-3 before:bottom-3 before:w-[2px] before:bg-[#e5dfd3]"></div>
                         </div>
                     </div>
 
-                    <!-- Charts Row -->
+                    <!-- 📊 CHARTS ROW 1: กราฟพื้นฐาน (เก็บของเดิมไว้ครบ) -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="editorial-card p-6">
+                            <div class="font-mono-label text-[11px] font-bold text-slate-400 uppercase">04 / OVERVIEW</div>
                             <h3 class="font-bold text-lg text-slate-900 border-b border-[#efeae0] pb-3 mb-4">สัดส่วนการเรียน</h3>
                             <div class="relative h-64 w-full"><canvas id="studentDonutChart"></canvas></div>
                         </div>
                         <div class="editorial-card p-6">
+                            <div class="font-mono-label text-[11px] font-bold text-slate-400 uppercase">05 / FIRST ATTEMPT (E1)</div>
                             <h3 class="font-bold text-lg text-slate-900 border-b border-[#efeae0] pb-3 mb-4">คะแนนควิชครั้งแรก (เต็ม 5)</h3>
                             <div class="relative h-64 w-full"><canvas id="studentBarChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- 🚀 CHARTS ROW 2: กราฟวิเคราะห์เชิงลึก (Advanced Analytics ที่เพิ่มใหม่) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Competency Growth Radar -->
+                        <div class="editorial-card p-6 lg:col-span-5">
+                            <div class="flex justify-between items-start border-b border-[#efeae0] pb-3 mb-4">
+                                <div>
+                                    <div class="font-mono-label text-[11px] font-bold text-blue-600 uppercase">06 / ADVANCED RADAR</div>
+                                    <h3 class="font-bold text-lg text-slate-900">พัฒนาการสมรรถนะ 3 ด้าน</h3>
+                                </div>
+                                <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">เป้า 80%</span>
+                            </div>
+                            <div class="relative h-72 w-full"><canvas id="dashboardRadarChart"></canvas></div>
+                        </div>
+
+                        <!-- Mastery Combo Chart: First vs Best + 80% Target + Class Avg Toggle -->
+                        <div class="editorial-card p-6 lg:col-span-7">
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#efeae0] pb-3 mb-4">
+                                <div>
+                                    <div class="font-mono-label text-[11px] font-bold text-blue-600 uppercase">07 / REMEDIATION & BENCHMARK</div>
+                                    <h3 class="font-bold text-lg text-slate-900">เทียบคะแนนครั้งแรก vs หลังซ่อมเสริม</h3>
+                                </div>
+                                <button id="btn-toggle-class-avg" onclick="toggleClassAvgBenchmark()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-[#d6cfc2] bg-[#faf7f2] text-slate-700 hover:border-blue-500 hover:text-blue-700 transition">
+                                    👥 เทียบค่าเฉลี่ยรุ่น: ปิด
+                                </button>
+                            </div>
+                            <div class="relative h-72 w-full"><canvas id="advancedComboChart"></canvas></div>
                         </div>
                     </div>
                 </div>
@@ -601,12 +635,9 @@
                         </div>
                     </div>
 
-                    <!-- กล่อง Domain-Based Personalized Scaffolding -->
                     <div id="lesson-scaffolding-box" class="hidden p-6 rounded-2xl border-2 space-y-2 leading-relaxed"></div>
-
                     <div class="prose max-w-none text-slate-700 font-normal text-base md:text-lg leading-[1.8]" id="lesson-content"></div>
 
-                    <!-- โซนควิชท้ายบท -->
                     <div id="lesson-quiz-section" class="hidden pt-8 border-t border-[#e8e2d6] space-y-6">
                         <div class="flex flex-wrap justify-between items-center gap-3">
                             <div>
@@ -617,7 +648,6 @@
                         </div>
                         <div id="lesson-quiz-container" class="space-y-5"></div>
 
-                        <!-- กล่อง AI ซ่อมเสริม -->
                         <div id="remediation-box" class="hidden p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-4">
                             <div class="flex items-center gap-2 text-amber-900 font-black text-lg">
                                 <span>🤖 โค้ช AI ซ่อมเสริมเฉพาะจุด (Adaptive Remediation)</span>
@@ -633,7 +663,6 @@
                         </div>
                     </div>
 
-                    <!-- ปุ่มจบบทเรียน (บทนำ) -->
                     <div id="lesson-complete-section" class="hidden pt-8 flex justify-end border-t border-[#efeae0]">
                         <button id="btn-complete-lesson" class="px-8 py-3.5 pill-btn-sky font-bold text-lg min-h-[52px]">✓ รับทราบและเริ่มเรียน</button>
                     </div>
@@ -707,8 +736,9 @@
         const GOOGLE_API_URL = "https://script.google.com/macros/s/AKfycbxhqjN5zQbJjswoLNjGVp84NzBmTlZnc8IbVUIdIM5t1DBFOCjWqL_PBP0hfrJVTCZnvg/exec";
         const SATISFACTION_SURVEY_URL = "https://forms.gle/wW8Rupd5aHG1w3fw7";
         let dbUsers = [];
+        let mapMode = 'sky';
+        let showClassAvg = false;
 
-        // Subtle Mouse-Tracking Spotlight on .editorial-card
         document.addEventListener('mousemove', (e) => {
             document.querySelectorAll('.editorial-card').forEach(card => {
                 const rect = card.getBoundingClientRect();
@@ -717,7 +747,38 @@
             });
         });
 
-        // Number Ticker Animation
+        function setMapMode(mode) {
+            mapMode = mode;
+            const skyWrap = document.getElementById('journey-sky-map-wrap');
+            const simpleWrap = document.getElementById('journey-simple-wrap');
+            const btnSky = document.getElementById('btn-map-sky');
+            const btnSimple = document.getElementById('btn-map-simple');
+            if (mode === 'sky') {
+                skyWrap.classList.remove('hidden');
+                simpleWrap.classList.add('hidden');
+                btnSky.className = "px-4 py-1.5 rounded-full text-xs font-bold transition bg-[#2563eb] text-white shadow-sm";
+                btnSimple.className = "px-4 py-1.5 rounded-full text-xs font-bold transition text-slate-600 hover:text-slate-900";
+            } else {
+                skyWrap.classList.add('hidden');
+                simpleWrap.classList.remove('hidden');
+                btnSimple.className = "px-4 py-1.5 rounded-full text-xs font-bold transition bg-[#2563eb] text-white shadow-sm";
+                btnSky.className = "px-4 py-1.5 rounded-full text-xs font-bold transition text-slate-600 hover:text-slate-900";
+            }
+        }
+
+        function toggleClassAvgBenchmark() {
+            showClassAvg = !showClassAvg;
+            const btn = document.getElementById('btn-toggle-class-avg');
+            if (showClassAvg) {
+                btn.innerText = "👥 เทียบค่าเฉลี่ยรุ่น: เปิด";
+                btn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold border border-blue-600 bg-blue-50 text-blue-700 transition";
+            } else {
+                btn.innerText = "👥 เทียบค่าเฉลี่ยรุ่น: ปิด";
+                btn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold border border-[#d6cfc2] bg-[#faf7f2] text-slate-700 hover:border-blue-500 hover:text-blue-700 transition";
+            }
+            renderAdvancedCharts();
+        }
+
         function animateNumber(el, target, suffix = '', decimals = 0, duration = 700) {
             if (!el || isNaN(target)) return;
             const startTime = performance.now();
@@ -781,7 +842,6 @@
                 .replace(/\n/g, '<br>');
         }
 
-        // โครงสร้างบทเรียน + Domain-Based Scaffolding
         const courseData = [
             {
                 id: 0, badge: "บทนำ", domain: "intro",
@@ -923,7 +983,6 @@
             }
         ];
 
-        // คลังข้อสอบ Pre-test / Post-test (40 ข้อ)
         const questions = [
             { q: "1. ข้อใดอธิบายความหมายของปัญญาประดิษฐ์ (AI) ได้ถูกต้องที่สุด", options: ["ก. ระบบที่จัดเก็บและค้นหาข้อมูลโดยอัตโนมัติ", "ข. ระบบที่สามารถเลียนแบบความสามารถทางสติปัญญาของมนุษย์", "ค. ระบบที่ทำงานตามคำสั่งที่กำหนดไว้ล่วงหน้าเท่านั้น", "ง. ระบบที่เชื่อมโยงข้อมูลผ่านเครือข่ายอินเทอร์เน็ต"], correct: 1, domain: "basic" },
             { q: "2. ปัจจัยใดมีความสำคัญต่อการเรียนรู้ของ AI ที่ใช้การเรียนรู้ของเครื่องมากที่สุด", options: ["ก. ความเร็วของระบบอินเทอร์เน็ต", "ข. จำนวนผู้ใช้งานระบบ", "ค. คุณภาพและความหลากหลายของข้อมูลฝึกสอน", "ง. ประสิทธิภาพของอุปกรณ์แสดงผล"], correct: 2, domain: "basic" },
@@ -978,19 +1037,16 @@
         window.preDomains = null; window.postScore = null; window.postDomains = null;
 
         let studentDonutChart = null, studentBarChart = null, resultRadarChart = null;
+        let dashboardRadarChart = null, advancedComboChart = null;
         Chart.defaults.font.family = "'Kanit', sans-serif";
         Chart.defaults.color = '#475569';
 
-        // --- Multi-Dimensional Adaptive Logic ---
         function getDomainStats() {
             const raw = window.preDomains || [0, 0, 0];
-            const basicPct = Math.round((raw[0] / 13) * 100);
-            const usagePct = Math.round((raw[1] / 13) * 100);
-            const creativePct = Math.round((raw[2] / 14) * 100);
             return {
-                basic: { key: 'basic', name: 'ความรู้พื้นฐาน AI', pct: basicPct, score: raw[0], max: 13 },
-                usage: { key: 'usage', name: 'การประยุกต์ใช้สื่อ AI', pct: usagePct, score: raw[1], max: 13 },
-                creative: { key: 'creative', name: 'การสร้างสรรค์และนวัตกรรม', pct: creativePct, score: raw[2], max: 14 }
+                basic: { key: 'basic', name: 'ความรู้พื้นฐาน AI', pct: Math.round((raw[0] / 13) * 100), score: raw[0], max: 13 },
+                usage: { key: 'usage', name: 'การประยุกต์ใช้สื่อ AI', pct: Math.round((raw[1] / 13) * 100), score: raw[1], max: 13 },
+                creative: { key: 'creative', name: 'การสร้างสรรค์และนวัตกรรม', pct: Math.round((raw[2] / 14) * 100), score: raw[2], max: 14 }
             };
         }
 
@@ -1003,9 +1059,7 @@
         function getPersonalizedCourseOrder() {
             const intro = courseData.find(c => c.id === 0);
             const lessons = courseData.filter(c => c.id > 0);
-            if (window.userLevel === "-" || !window.preDomains) {
-                return [intro, ...lessons];
-            }
+            if (window.userLevel === "-" || !window.preDomains) return [intro, ...lessons];
             const stats = getDomainStats();
             const sortedLessons = [...lessons].sort((a, b) => {
                 const pctA = stats[a.domain]?.pct ?? 0;
@@ -1043,7 +1097,7 @@
                 restoreUserDataFromLocal(currentUserId);
                 updateUserNameDisplay();
                 switchView('dashboard');
-                fetchUsersDB();
+                fetchUsersDB().then(() => { if (showClassAvg) renderAdvancedCharts(); });
             } else {
                 switchView('landing');
             }
@@ -1085,18 +1139,10 @@
 
             const lvlBadge = document.getElementById('student-level-badge');
             if (lvlBadge) {
-                if (window.userLevel === "ระดับพื้นฐาน") {
-                    lvlBadge.innerText = "🌱 ระดับพื้นฐาน";
-                    lvlBadge.classList.remove('hidden');
-                } else if (window.userLevel === "ระดับปานกลาง") {
-                    lvlBadge.innerText = "⚡ ระดับปานกลาง";
-                    lvlBadge.classList.remove('hidden');
-                } else if (window.userLevel === "ระดับสูง") {
-                    lvlBadge.innerText = "👑 ระดับสูง (Fast-track)";
-                    lvlBadge.classList.remove('hidden');
-                } else {
-                    lvlBadge.classList.add('hidden');
-                }
+                if (window.userLevel === "ระดับพื้นฐาน") { lvlBadge.innerText = "🌱 ระดับพื้นฐาน"; lvlBadge.classList.remove('hidden'); }
+                else if (window.userLevel === "ระดับปานกลาง") { lvlBadge.innerText = "⚡ ระดับปานกลาง"; lvlBadge.classList.remove('hidden'); }
+                else if (window.userLevel === "ระดับสูง") { lvlBadge.innerText = "👑 ระดับสูง (Fast-track)"; lvlBadge.classList.remove('hidden'); }
+                else { lvlBadge.classList.add('hidden'); }
             }
 
             const btnArea = document.getElementById('dashboard-action-btn');
@@ -1227,11 +1273,8 @@
             });
 
             const creamWrap = document.getElementById('cream-pages-wrap');
-            if (viewName === 'landing') {
-                creamWrap.classList.add('hidden');
-            } else {
-                creamWrap.classList.remove('hidden');
-            }
+            if (viewName === 'landing') creamWrap.classList.add('hidden');
+            else creamWrap.classList.remove('hidden');
 
             const nav = document.getElementById('nav-menu');
             const navCenter = document.getElementById('nav-center-pill');
@@ -1255,17 +1298,95 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // --- Visual Journey Map + Competency Bars + Spotlight ---
+        // --- Gamified Winding Sky Map + Simple Stepper + Competency Bars + Spotlight ---
         function renderAdaptiveJourney() {
             const hasPreTest = window.userLevel !== "-" && window.preDomains;
             const ordered = getPersonalizedCourseOrder();
             const stats = getDomainStats();
             const stepperEl = document.getElementById('journey-stepper');
+            const skyMapEl = document.getElementById('sky-map-inner');
             const barsEl = document.getElementById('competency-bars');
             const spotEl = document.getElementById('spotlight-action-card');
 
             const nextLesson = ordered.find(c => !completedLessons.has(c.id)) || null;
+            const allDone = completedLessons.size === courseData.length;
 
+            // 1) Winding Sky Map (7 nodes: Intro + 5 lessons + Cert)
+            const positions = [
+                { x: 6, y: 58 },
+                { x: 20, y: 26 },
+                { x: 35, y: 66 },
+                { x: 50, y: 24 },
+                { x: 65, y: 64 },
+                { x: 80, y: 28 },
+                { x: 93, y: 54 }
+            ];
+
+            let svgPathD = `M ${positions[0].x * 7} ${positions[0].y * 2.3}`;
+            for (let i = 1; i < positions.length; i++) {
+                const prev = positions[i - 1], curr = positions[i];
+                const midX = ((prev.x + curr.x) / 2) * 7;
+                svgPathD += ` C ${midX} ${prev.y * 2.3}, ${midX} ${curr.y * 2.3}, ${curr.x * 7} ${curr.y * 2.3}`;
+            }
+
+            let skyHtml = `
+                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 700 230" preserveAspectRatio="none">
+                    <path d="${svgPathD}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="5" stroke-linecap="round"/>
+                    <path class="flight-path-dash" d="${svgPathD}" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round"/>
+                </svg>
+            `;
+
+            ordered.forEach((c, idx) => {
+                const pos = positions[idx];
+                const isDone = completedLessons.has(c.id);
+                const isNext = nextLesson && nextLesson.id === c.id && (hasPreTest || c.id === 0);
+                const dPct = c.id > 0 && hasPreTest ? stats[c.domain].pct : 100;
+                const dLvl = getDomainLevel(dPct);
+
+                let bgClass = 'bg-white text-slate-700 border-b-4 border-slate-300';
+                let subLabel = c.badge;
+                if (isDone) {
+                    bgClass = 'bg-emerald-500 text-white border-b-4 border-emerald-700';
+                } else if (!hasPreTest && c.id > 0) {
+                    bgClass = 'bg-white/50 text-slate-500 border-b-4 border-slate-300/60';
+                } else if (isNext) {
+                    bgClass = 'bg-amber-300 text-slate-900 border-b-4 border-amber-500 node-pulse';
+                } else if (c.id > 0) {
+                    if (dLvl === 'basic') bgClass = 'bg-rose-500 text-white border-b-4 border-rose-700';
+                    else if (dLvl === 'medium') bgClass = 'bg-amber-400 text-slate-900 border-b-4 border-amber-600';
+                    else bgClass = 'bg-sky-300 text-slate-900 border-b-4 border-sky-500';
+                }
+
+                const planeIndicator = isNext ? `
+                    <div class="absolute -top-9 left-1/2 -translate-x-1/2 plane-float pointer-events-none">
+                        <svg class="w-9 h-9 drop-shadow-md" viewBox="0 0 100 100" fill="none">
+                            <polygon points="88,16 14,48 45,58" fill="#ffffff" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+                            <polygon points="88,16 45,58 53,86" fill="#fde047" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>
+                        </svg>
+                    </div>` : '';
+
+                skyHtml += `
+                    <button onclick="switchView('lesson-${c.id}')" style="left:${pos.x}%; top:${pos.y}%;" class="island-node absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer focus:outline-none">
+                        ${planeIndicator}
+                        <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-black text-sm shadow-lg ${bgClass}">
+                            ${isDone ? '✓' : (!hasPreTest && c.id > 0 ? '🔒' : (c.id === 0 ? 'เริ่ม' : 'บ.' + c.id))}
+                        </div>
+                        <span class="mt-1.5 px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 text-[11px] font-extrabold shadow-sm whitespace-nowrap">${subLabel}</span>
+                    </button>
+                `;
+            });
+
+            // Final Trophy Island
+            const certPos = positions[6];
+            skyHtml += `
+                <button onclick="${allDone ? 'downloadCertificate()' : ''}" style="left:${certPos.x}%; top:${certPos.y}%;" class="island-node absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center ${allDone ? 'cursor-pointer' : 'opacity-75 cursor-default'}">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-lg ${allDone ? 'bg-amber-300 border-b-4 border-amber-500 node-pulse' : 'bg-white/70 border-b-4 border-slate-300'}">🎓</div>
+                    <span class="mt-1.5 px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 text-[11px] font-extrabold shadow-sm whitespace-nowrap">${allDone ? 'รับเกียรติบัตร!' : '100%'}</span>
+                </button>
+            `;
+            skyMapEl.innerHTML = skyHtml;
+
+            // 2) Original Simple Stepper
             let stepperHtml = '';
             ordered.forEach((c, idx) => {
                 const isDone = completedLessons.has(c.id);
@@ -1274,19 +1395,11 @@
                 const dLvl = getDomainLevel(dPct);
 
                 let circleClass = 'bg-slate-200 text-slate-500 border-slate-300';
-                let labelTag = c.badge;
                 let subTag = '';
-
-                if (isDone) {
-                    circleClass = 'bg-emerald-500 text-white border-emerald-200';
-                    subTag = '<span class="text-[11px] font-bold text-emerald-600">✓ ผ่านแล้ว</span>';
-                } else if (!hasPreTest && c.id > 0) {
-                    circleClass = 'bg-[#efeae0] text-slate-400 border-[#e5dfd3]';
-                    subTag = '<span class="text-[11px] font-bold text-slate-400">🔒 ล็อก</span>';
-                } else if (isNext) {
-                    circleClass = 'bg-[#2563eb] text-white border-blue-200 node-pulse scale-110';
-                    subTag = '<span class="text-[11px] font-black text-blue-700">📍 เป้าหมายถัดไป</span>';
-                } else if (c.id > 0) {
+                if (isDone) { circleClass = 'bg-emerald-500 text-white border-emerald-200'; subTag = '<span class="text-[11px] font-bold text-emerald-600">✓ ผ่านแล้ว</span>'; }
+                else if (!hasPreTest && c.id > 0) { circleClass = 'bg-[#efeae0] text-slate-400 border-[#e5dfd3]'; subTag = '<span class="text-[11px] font-bold text-slate-400">🔒 ล็อก</span>'; }
+                else if (isNext) { circleClass = 'bg-[#2563eb] text-white border-blue-200 node-pulse scale-110'; subTag = '<span class="text-[11px] font-black text-blue-700">📍 เป้าหมายถัดไป</span>'; }
+                else if (c.id > 0) {
                     if (dLvl === 'basic') { circleClass = 'bg-rose-500 text-white border-rose-200'; subTag = '<span class="text-[11px] font-bold text-rose-600">🔥 ต้องเน้น</span>'; }
                     else if (dLvl === 'medium') { circleClass = 'bg-amber-400 text-slate-900 border-amber-200'; subTag = '<span class="text-[11px] font-bold text-amber-700">⚡ ต่อยอด</span>'; }
                     else { circleClass = 'bg-sky-400 text-white border-sky-200'; subTag = '<span class="text-[11px] font-bold text-sky-600">✨ แน่นแล้ว</span>'; }
@@ -1297,27 +1410,23 @@
                         <div class="w-12 h-12 rounded-full border-4 flex items-center justify-center font-black text-sm transition-transform group-hover:scale-110 ${circleClass}">
                             ${isDone ? '✓' : (c.id === 0 ? 'เริ่ม' : 'บ.' + c.id)}
                         </div>
-                        <span class="text-xs font-bold text-slate-800 mt-2">${labelTag}</span>
+                        <span class="text-xs font-bold text-slate-800 mt-2">${c.badge}</span>
                         ${subTag}
-                    </div>
-                `;
+                    </div>`;
                 if (idx < ordered.length - 1) {
-                    const lineCol = isDone ? 'bg-emerald-400' : 'bg-[#e5dfd3]';
-                    stepperHtml += `<div class="flex-1 h-1.5 rounded-full ${lineCol} min-w-[20px] -mt-6"></div>`;
+                    stepperHtml += `<div class="flex-1 h-1.5 rounded-full ${isDone ? 'bg-emerald-400' : 'bg-[#e5dfd3]'} min-w-[20px] -mt-6"></div>`;
                 }
             });
-
-            const allDone = completedLessons.size === courseData.length;
             stepperHtml += `<div class="flex-1 h-1.5 rounded-full ${allDone ? 'bg-amber-400' : 'bg-[#e5dfd3]'} min-w-[20px] -mt-6"></div>`;
             stepperHtml += `
                 <div onclick="${allDone ? 'downloadCertificate()' : ''}" class="flex flex-col items-center ${allDone ? 'cursor-pointer' : 'opacity-60'} min-w-[82px]">
                     <div class="w-12 h-12 rounded-full border-4 flex items-center justify-center text-xl ${allDone ? 'bg-amber-400 text-white border-amber-200 node-pulse' : 'bg-[#efeae0] text-slate-400 border-[#e5dfd3]'}">🎓</div>
                     <span class="text-xs font-bold text-slate-800 mt-2">เกียรติบัตร</span>
                     <span class="text-[11px] font-bold ${allDone ? 'text-amber-600' : 'text-slate-400'}">${allDone ? 'รับได้เลย!' : '100%'}</span>
-                </div>
-            `;
+                </div>`;
             stepperEl.innerHTML = stepperHtml;
 
+            // 3) Competency Bars
             if (!hasPreTest) {
                 barsEl.innerHTML = `<p class="text-xs text-slate-500 py-5 text-center leading-relaxed">ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อปลดล็อกการวิเคราะห์สมรรถนะ 3 ด้านครับ</p>`;
             } else {
@@ -1339,6 +1448,7 @@
                 }).join('');
             }
 
+            // 4) Spotlight Next Action
             if (!hasPreTest) {
                 spotEl.innerHTML = `
                     <div>
@@ -1346,8 +1456,7 @@
                         <h4 class="text-lg font-black text-slate-900 mt-2.5">ทำแบบทดสอบก่อนเรียน (Pre-test) เพื่อสร้างเส้นทางเฉพาะตัว</h4>
                         <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">ระบบจะวิเคราะห์จุดแข็ง-จุดอ่อนทั้ง 3 ด้าน แล้วจัดเรียงลำดับบทเรียนและตัวช่วยให้เหมาะกับคุณทันทีครับ</p>
                     </div>
-                    <button onclick="startTest('pre')" class="px-6 py-3 pill-btn-sky font-bold text-sm self-start min-h-[44px]">✍️ เริ่มทำ Pre-test เลย →</button>
-                `;
+                    <button onclick="startTest('pre')" class="px-6 py-3 pill-btn-sky font-bold text-sm self-start min-h-[44px]">✍️ เริ่มทำ Pre-test เลย →</button>`;
             } else if (allDone) {
                 spotEl.innerHTML = `
                     <div>
@@ -1358,8 +1467,7 @@
                     <div class="flex flex-wrap gap-2.5">
                         <button onclick="startTest('post')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-bold text-sm shadow transition min-h-[44px]">🎯 ทำ Post-test</button>
                         <button onclick="downloadCertificate()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-full font-bold text-sm shadow transition min-h-[44px]">🎓 ดาวน์โหลดเกียรติบัตร</button>
-                    </div>
-                `;
+                    </div>`;
             } else {
                 const arr = [stats.basic, stats.usage, stats.creative].sort((a, b) => a.pct - b.pct);
                 const weakest = arr[0], strongest = arr[2];
@@ -1371,12 +1479,36 @@
                             จุดแข็งของคุณคือ <b>${strongest.name} (${strongest.pct}%)</b> แต่ควรเสริม <b>${weakest.name} (${weakest.pct}%)</b> ระบบจึงจัดลำดับให้คุณโฟกัสบทนี้ก่อนครับ
                         </p>
                     </div>
-                    <button onclick="switchView('lesson-${nextLesson.id}')" class="px-6 py-3 pill-btn-sky font-bold text-sm self-start min-h-[44px]">🚀 ลุย${nextLesson.badge} เลย →</button>
-                `;
+                    <button onclick="switchView('lesson-${nextLesson.id}')" class="px-6 py-3 pill-btn-sky font-bold text-sm self-start min-h-[44px]">🚀 ลุย${nextLesson.badge} เลย →</button>`;
             }
         }
 
-        // --- Vertical Editorial Timeline Course List ---
+        // --- Gamified Pilot Badges ---
+        function renderPilotBadges() {
+            const el = document.getElementById('badges-grid');
+            if (!el) return;
+            const hasPre = window.userLevel !== "-";
+            const hasPerfect = Object.values(quizScores).some(s => s === 5) || Object.values(quizHistory).some(arr => arr && arr.includes(5));
+            const hasComeback = Object.values(quizHistory).some(arr => arr && arr.length > 1 && Math.max(...arr) >= 4);
+            const allDone = completedLessons.size === courseData.length;
+
+            const badges = [
+                { icon: '🛫', title: 'First Flight', desc: 'ทำ Pre-test แล้ว', unlocked: hasPre },
+                { icon: '⭐', title: 'Perfect 5/5', desc: 'ควิชได้เต็ม 5', unlocked: hasPerfect },
+                { icon: '🔥', title: 'Comeback', desc: 'ซ่อมเสริมจนผ่าน', unlocked: hasComeback },
+                { icon: '👑', title: 'AI Master', desc: 'เรียนจบครบ 100%', unlocked: allDone }
+            ];
+
+            el.innerHTML = badges.map(b => `
+                <div class="p-3 rounded-2xl border text-center transition ${b.unlocked ? 'bg-amber-50/80 border-amber-300 shadow-sm' : 'bg-[#faf7f2] border-[#e8e2d6] opacity-50 grayscale'}">
+                    <div class="text-2xl">${b.icon}</div>
+                    <div class="text-xs font-black text-slate-900 mt-1">${b.title}</div>
+                    <div class="text-[10px] font-medium text-slate-500">${b.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        // --- Vertical Editorial Timeline Course List (with Star Ratings) ---
         function renderDynamicCourseList() {
             const container = document.getElementById('course-list-container');
             const ordered = getPersonalizedCourseOrder();
@@ -1422,9 +1554,11 @@
 
                 let qBadgeHtml = '';
                 if (c.hasQuiz && quizScores[c.id] !== null && quizScores[c.id] !== undefined) {
+                    const bestScore = Math.max(quizScores[c.id], ...(quizHistory[c.id] || [0]));
+                    const stars = '★'.repeat(bestScore) + '☆'.repeat(5 - bestScore);
                     const tries = (quizHistory[c.id] || []).length;
-                    const qText = tries > 1 ? `ครั้งแรก: ${quizScores[c.id]}/5 (ซ่อม ${tries} รอบ)` : `ควิช: ${quizScores[c.id]}/5`;
-                    qBadgeHtml = `<span class="text-xs font-bold bg-white text-slate-700 border border-[#e5dfd3] px-2.5 py-0.5 rounded-full">${qText}</span>`;
+                    const qText = tries > 1 ? `ครั้งแรก ${quizScores[c.id]}/5 (ซ่อม ${tries} รอบ)` : `${quizScores[c.id]}/5`;
+                    qBadgeHtml = `<span class="text-xs font-bold bg-white text-amber-500 border border-[#e5dfd3] px-2.5 py-0.5 rounded-full">${stars} <span class="text-slate-600 ml-0.5">${qText}</span></span>`;
                 }
 
                 const btnHtml = isLocked
@@ -1510,8 +1644,7 @@
                         <label class="quiz-option-card flex items-center gap-3 p-3.5 rounded-xl border border-[#e5dfd3] hover:border-blue-400 cursor-pointer bg-white transition min-h-[48px]">
                             <input type="radio" name="lquiz-${qIdx}" value="${oIdx}" ${isPassed ? 'disabled' : ''} class="w-4 h-4 accent-blue-600 shrink-0">
                             <span class="text-sm md:text-base text-slate-700 leading-relaxed">${opt}</span>
-                        </label>
-                    `).join('');
+                        </label>`).join('');
                     qContainer.innerHTML += `
                         <div class="p-5 bg-[#faf7f2] rounded-2xl border border-[#e8e2d6] space-y-3">
                             <p class="font-bold text-slate-900 leading-relaxed">${item.q}</p>
@@ -1543,11 +1676,8 @@
                 compSec.classList.remove('hidden');
                 const btnComplete = document.getElementById('btn-complete-lesson');
                 btnComplete.onclick = () => markLessonComplete(id);
-                if (completedLessons.has(id)) {
-                    btnComplete.innerHTML = "✓ เรียนจบแล้ว"; btnComplete.disabled = true;
-                } else {
-                    btnComplete.innerHTML = "✓ รับทราบและเริ่มเรียน"; btnComplete.disabled = false;
-                }
+                if (completedLessons.has(id)) { btnComplete.innerHTML = "✓ เรียนจบแล้ว"; btnComplete.disabled = true; }
+                else { btnComplete.innerHTML = "✓ รับทราบและเริ่มเรียน"; btnComplete.disabled = false; }
             }
             document.getElementById('view-lesson-template').classList.remove('hidden');
         }
@@ -1621,8 +1751,7 @@
             const ring = document.getElementById('circular-progress-ring');
             if (ring) {
                 const circumference = 2 * Math.PI * 52;
-                const offset = circumference - (percent / 100) * circumference;
-                ring.style.strokeDashoffset = offset;
+                ring.style.strokeDashoffset = circumference - (percent / 100) * circumference;
             }
 
             const rankBadge = document.getElementById('student-rank-badge');
@@ -1645,9 +1774,11 @@
                 }
             }
 
+            renderPilotBadges();
             renderAdaptiveJourney();
             renderDynamicCourseList();
             renderStudentCharts();
+            renderAdvancedCharts();
         }
 
         function downloadCertificate() {
@@ -1678,6 +1809,7 @@
             showToast("ดาวน์โหลดเกียรติบัตรเรียบร้อยแล้ว!", "success");
         }
 
+        // --- Row 1: Original Charts ---
         function renderStudentCharts() {
             const completed = completedLessons.size, remaining = courseData.length - completed;
             const ctxDonut = document.getElementById('studentDonutChart').getContext('2d');
@@ -1696,6 +1828,134 @@
                 data: { labels: ['บท 1', 'บท 2', 'บท 3', 'บท 4', 'บท 5'], datasets: [{ label: 'คะแนนครั้งแรก', data: realScores, backgroundColor: '#2563eb', borderRadius: 8 }] },
                 options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 5, ticks: { stepSize: 1 } }, x: { grid: { display: false } } }, plugins: { legend: { display: false } } }
             });
+        }
+
+        // --- Row 2: Advanced Analytics Charts ---
+        function renderAdvancedCharts() {
+            // 1) Dashboard Competency Radar (Pre vs Post vs 80% Target)
+            const ctxRadar = document.getElementById('dashboardRadarChart')?.getContext('2d');
+            if (ctxRadar) {
+                if (dashboardRadarChart) dashboardRadarChart.destroy();
+                const prePct = window.preDomains
+                    ? [Math.round((window.preDomains[0] / 13) * 100), Math.round((window.preDomains[1] / 13) * 100), Math.round((window.preDomains[2] / 14) * 100)]
+                    : [0, 0, 0];
+                const datasets = [
+                    {
+                        label: 'เป้าหมาย 80%',
+                        data: [80, 80, 80],
+                        borderColor: '#f59e0b',
+                        borderDash: [6, 4],
+                        borderWidth: 2,
+                        backgroundColor: 'transparent',
+                        pointRadius: 0
+                    },
+                    {
+                        label: 'Pre-test (%)',
+                        data: prePct,
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                        borderColor: '#2563eb',
+                        pointBackgroundColor: '#2563eb',
+                        borderWidth: 2.5
+                    }
+                ];
+                if (window.postDomains) {
+                    datasets.push({
+                        label: 'Post-test (%)',
+                        data: [Math.round((window.postDomains[0] / 13) * 100), Math.round((window.postDomains[1] / 13) * 100), Math.round((window.postDomains[2] / 14) * 100)],
+                        backgroundColor: 'rgba(16, 185, 129, 0.22)',
+                        borderColor: '#10b981',
+                        pointBackgroundColor: '#10b981',
+                        borderWidth: 2.5
+                    });
+                }
+                dashboardRadarChart = new Chart(ctxRadar, {
+                    type: 'radar',
+                    data: { labels: ['พื้นฐาน AI', 'การประยุกต์ใช้', 'สร้างสรรค์'], datasets },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { r: { min: 0, max: 100, ticks: { stepSize: 20, backdropColor: 'transparent' } } },
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+
+            // 2) Advanced Combo Chart: First Attempt vs Best/Latest + 80% Target Line + Optional Class Avg
+            const ctxCombo = document.getElementById('advancedComboChart')?.getContext('2d');
+            if (ctxCombo) {
+                if (advancedComboChart) advancedComboChart.destroy();
+                const firstScores = [1, 2, 3, 4, 5].map(i => quizScores[i] ?? 0);
+                const bestScores = [1, 2, 3, 4, 5].map(i => {
+                    const hist = quizHistory[i] || [];
+                    return hist.length > 0 ? Math.max(...hist, quizScores[i] ?? 0) : (quizScores[i] ?? 0);
+                });
+
+                const datasets = [
+                    {
+                        type: 'bar',
+                        label: 'ครั้งแรก (First)',
+                        data: firstScores,
+                        backgroundColor: 'rgba(147, 197, 253, 0.9)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        type: 'bar',
+                        label: 'สูงสุด/หลังซ่อมเสริม (Best)',
+                        data: bestScores,
+                        backgroundColor: bestScores.map(v => v >= 4 ? 'rgba(16, 185, 129, 0.88)' : 'rgba(244, 63, 94, 0.78)'),
+                        borderRadius: 6
+                    },
+                    {
+                        type: 'line',
+                        label: 'เกณฑ์ผ่าน 80% (4/5)',
+                        data: [4, 4, 4, 4, 4],
+                        borderColor: '#f59e0b',
+                        borderWidth: 2,
+                        borderDash: [6, 5],
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ];
+
+                if (showClassAvg) {
+                    const classAvg = [1, 2, 3, 4, 5].map(i => {
+                        const vals = dbUsers.map(u => Number(u['quiz' + i])).filter(v => !isNaN(v) && v > 0);
+                        return vals.length > 0 ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : 0;
+                    });
+                    datasets.push({
+                        type: 'line',
+                        label: 'ค่าเฉลี่ยของรุ่น (Class Avg)',
+                        data: classAvg,
+                        borderColor: '#7c3aed',
+                        backgroundColor: '#7c3aed',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        pointRadius: 4,
+                        fill: false
+                    });
+                }
+
+                advancedComboChart = new Chart(ctxCombo, {
+                    data: { labels: ['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5'], datasets },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, max: 5, ticks: { stepSize: 1 } }, x: { grid: { display: false } } },
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    afterBody: (items) => {
+                                        const idx = items[0].dataIndex + 1;
+                                        const tries = (quizHistory[idx] || []).length;
+                                        return tries > 0 ? `จำนวนครั้งที่ทำ: ${tries} รอบ` : '';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
         }
 
         function saveUserDataToAPI() {
@@ -1809,11 +2069,8 @@
 
                 animateNumber(document.getElementById('admin-total-users'), total, '', 0);
                 animateNumber(document.getElementById('admin-avg-score'), total > 0 ? (sumPre / total) : 0, '', 1);
-                if (postCount > 0) {
-                    animateNumber(document.getElementById('admin-avg-post'), sumPost / postCount, '', 1);
-                } else {
-                    document.getElementById('admin-avg-post').innerText = "-";
-                }
+                if (postCount > 0) animateNumber(document.getElementById('admin-avg-post'), sumPost / postCount, '', 1);
+                else document.getElementById('admin-avg-post').innerText = "-";
                 animateNumber(document.getElementById('admin-completion'), total > 0 ? Math.round((completedUsers / total) * 100) : 0, '%', 0);
 
                 tbody.innerHTML = total === 0 ? '<tr><td colspan="7" class="text-center p-6 text-slate-400">ยังไม่มีข้อมูล</td></tr>' : '';
